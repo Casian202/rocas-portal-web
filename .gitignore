@@ -1,0 +1,9 @@
+node_modules/
+backend/.venv/
+backend/data/
+backend/*.db
+dist/
+*.pyc
+__pycache__/
+.env
+demo-artifacts/
