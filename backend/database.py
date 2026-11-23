@@ -1,31 +1,30 @@
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
+from sqlalchemy.pool import NullPool
 from sqlalchemy.orm import declarative_base
 from config import settings
 
-# Create async engine with optimized connection pooling
-engine = create_async_engine(
-    settings.DATABASE_URL,
-    echo=settings.DEBUG,
-    future=True,
-    # Performance optimizations
-    pool_size=20,              # Base connections per worker
-    max_overflow=10,           # Extra connections on peak load
-    pool_pre_ping=True,        # Check connection health before use
-    pool_recycle=3600,         # Recycle connections after 1 hour
-    pool_timeout=30,           # Wait max 30s for a connection
-)
+# SQLite (demo) nu suporta parametrii de pooling PostgreSQL; branching explicit.
+_IS_SQLITE = settings.DATABASE_URL.startswith("sqlite")
 
-# Create session factory
-AsyncSessionLocal = async_sessionmaker(
-    engine,
-    class_=AsyncSession,
-    expire_on_commit=False
-)
+if _IS_SQLITE:
+    engine = create_async_engine(settings.DATABASE_URL, echo=settings.DEBUG, future=True)
+else:
+    engine = create_async_engine(
+        settings.DATABASE_URL,
+        echo=settings.DEBUG,
+        future=True,
+        pool_size=20,
+        max_overflow=10,
+        pool_pre_ping=True,
+        pool_recycle=3600,
+        pool_timeout=30,
+    )
 
-# Base class for models
+AsyncSessionLocal = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+
 Base = declarative_base()
 
-# Dependency for FastAPI
+
 async def get_db():
     async with AsyncSessionLocal() as session:
         try:
@@ -35,15 +34,21 @@ async def get_db():
 
 
 async def init_db() -> None:
-    """Scaffold: creează tabelele pentru modelele importate (create_all).
-    Patternul REAL per proiect: migrări .sql executate de entrypoint.sh (psql).
-    Tolerează absența DB la boot (demo/QA fără Postgres): log warning + continuă."""
-    import models  # noqa: F401 — asigură înregistrarea modelelor în Base
+    """Creează tabelele modelelor RoCas la boot (create_all).
+    Instalarea reală (Postgres) poate rula migrări .sql suplimentare; demo folosește create_all."""
     import logging
+    from pathlib import Path
+    Path('./data').mkdir(parents=True, exist_ok=True)      # SQLite demo + storage
+    try:
+        from config import settings as _s
+        Path(_s.STORAGE_DIR).mkdir(parents=True, exist_ok=True)
+    except Exception:
+        pass
     logger = logging.getLogger(__name__)
     try:
+        import models  # noqa: F401 — înregistrează modelele în Base
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
-        logger.info("init_db: tabele create/verificate")
-    except Exception as e:  # pragma: no cover — DB opțional în scaffold
-        logger.warning("init_db: DB indisponibil la boot (%s) — continuă fără create_all; instalarea reală folosește migrările .sql", e)
+        logger.info("init_db: tabele RoCas create/verificate")
+    except Exception as e:
+        logger.warning("init_db: DB indisponibil la boot (%s) — continuă.", e)

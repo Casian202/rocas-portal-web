@@ -1,27 +1,62 @@
+"""RoCasScan Web Portal — FastAPI entry (baza aris-generator-web, proiect rocas-portal).
+
+Contract cerințe: docs/CERINTE-ROCAS-PORTAL.md (R1..R9).
 """
-Scaffold generi A.R.I.S. — FastAPI app entry.
-Endpoints: vezi templates/_reference/main.APPLICATION-REFERENCE.py (patternul complet din Portal-web:
-auth, users, theme/settings, AI chat SSE, notifications, upload/assets, ws) — copiaza sectiunile necesare
-per proiect si foloseste serviciile din backend/services/ ca dependinte.
-Placeholder: {{APP_NAME}}, {{ORG_NAME}} — completate la generare.
-"""
+import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from config import settings
-from database import engine, Base, init_db
+from database import init_db
+from routers import auth, projects, uploads, jobs, artifacts, devices, copilot
 
-app = FastAPI(title="{{APP_NAME}} API", version="0.1.0")
+logging.basicConfig(level=logging.INFO if settings.DEBUG is False else logging.DEBUG)
+logger = logging.getLogger("rocas-main")
 
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True,
-                   allow_methods=["*"], allow_headers=["*"])
+app = FastAPI(title="RoCasScan Web Portal API", version="0.1.0")
+
+app.add_middleware(CORSMiddleware,
+                   allow_origins=settings.CORS_ORIGINS if isinstance(settings.CORS_ORIGINS, list)
+                   else settings.get_cors_origins(),
+                   allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+
 
 @app.on_event("startup")
 async def startup():
-    # pattern REAL: main.APPLICATION-REFERENCE.py — init DB, migratii, teme, AI settings
     await init_db()
+    logger.info("RoCasScan Web Portal pornit (DB: %s)", settings.DATABASE_URL.split(':///')[0])
+
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "app": "{{APP_NAME}}"}
+    return {"status": "ok", "app": "RoCasScan Web Portal"}
 
-# {{ROUTES}} — includeti routerele per proiect aici (pattern: reference)
+
+# ── Routere RoCas (R1..R8) ──────────────────────────────────────────────────
+app.include_router(auth.router)
+app.include_router(projects.router)
+app.include_router(uploads.router)
+app.include_router(jobs.router)
+app.include_router(artifacts.router)
+app.include_router(devices.router)
+app.include_router(copilot.router)
+from routers import settings_scaffold
+app.include_router(settings_scaffold.router)
+
+# Static: servește frontend/dist dacă există (un singur origin pentru LAN/demo)
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from fastapi import HTTPException as _HTTPException
+_dist = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if (_dist / "index.html").is_file():
+    app.mount("/assets", StaticFiles(directory=str(_dist / "assets")), name="spa-assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def spa_fallback(full_path: str):
+        """SPA fallback: orice GET non-API primește index.html (rutele /rocas/...)."""
+        if full_path.startswith("api/") or full_path == "api":
+            raise _HTTPException(status_code=404, detail="Endpoint inexistent")
+        f = _dist / full_path
+        if full_path and f.is_file():
+            return FileResponse(f)
+        return FileResponse(_dist / "index.html")
