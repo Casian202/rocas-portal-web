@@ -3,6 +3,7 @@ backend/.venv/
 backend/data/
 backend/*.db
 dist/
+dist-demo/
 *.pyc
 __pycache__/
 .env
