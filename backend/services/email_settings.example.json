@@ -1,0 +1,8 @@
+{
+  "smtp_server": "{{MAIL_SERVER}}",
+  "smtp_port": {{MAIL_PORT}},
+  "smtp_user": "{{MAIL_USER}}",
+  "smtp_password": "{{MAIL_PASSWORD}}",
+  "sender": "{{MAIL_SENDER}}",
+  "verify_ssl": true
+}

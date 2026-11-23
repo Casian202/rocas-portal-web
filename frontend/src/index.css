@@ -1,0 +1,482 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Inline spinner animation (fallback for SVGs) ─────────────────────────── */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Shimmer slide for the thinking progress bar ─────────────────────────── */
+@keyframes shimmerSlide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+
+/* ── Shimmer background for active thinking header (Open WebUI style) ────── */
+@keyframes shimmerPulse {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.shimmer-bg {
+  background: linear-gradient(90deg, rgba(207,250,254,0.4) 0%, rgba(165,243,252,0.6) 50%, rgba(207,250,254,0.4) 100%);
+  background-size: 200% 100%;
+  animation: shimmerPulse 2s linear infinite;
+}
+
+/* ── Blink cursor for streaming text ─────────────────────────────────────── */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 3.9%;
+    --primary: 0 0% 9%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 0 0% 96.1%;
+    --secondary-foreground: 0 0% 9%;
+    --muted: 0 0% 96.1%;
+    --muted-foreground: 0 0% 45.1%;
+    --accent: 0 0% 96.1%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 89.8%;
+    --input: 0 0% 89.8%;
+    --ring: 0 0% 3.9%;
+    --chart-1: 12 76% 61%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 43 74% 66%;
+    --chart-5: 27 87% 67%;
+    --radius: 0.5rem;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* Ticket form header — preluat automat din --card / --card-foreground / --border
+       prin applyTheme.js. Dacă dorești culori diferite, setează explicit în ThemeEditor:
+       secțiunea "🎫 Header formular cerere" */
+    --ticket-header-bg: var(--card);
+    --ticket-header-bg-to: var(--card);
+    --ticket-header-fg: var(--card-foreground);
+    --ticket-header-fg-muted: var(--muted-foreground);
+    --ticket-header-border: var(--border);
+
+    /* Module brand A — amber/orange (exemplu de paletă per modul; editabilă din ThemeEditor). */
+    --module-brand-a-from: 38 92% 50%;   /* amber-500 */
+    --module-brand-a-to: 21 90% 48%;     /* orange-500 */
+    --module-brand-a-accent: 38 92% 60%; /* amber-400 — hover/light */
+    --module-brand-a-fg: 0 0% 100%;      /* text pe card */
+
+    /* Module brand A — extensii tematice (banner, ring, shadow, card gradient). */
+    --module-brand-a-banner-bg: 38 92% 50%;   /* fundal banner principal */
+    --module-brand-a-banner-fg: 0 0% 100%;    /* text pe banner */
+    --module-brand-a-ring: 38 92% 60%;        /* focus ring / accent border */
+    --module-brand-a-shadow: 38 80% 50%;      /* umbră specifică modulului */
+    --module-brand-a-card-from: 38 92% 55%;   /* gradient alternativ pentru carduri mai deschise */
+    --module-brand-a-card-to: 21 90% 52%;
+
+    /* Module brand B — sky/cyan (exemplu de paletă per modul; editabilă din ThemeEditor). */
+    --module-brand-b-from: 199 89% 48%;          /* gradient start (sky-500) */
+    --module-brand-b-to: 201 90% 27%;            /* gradient end   (sky-700) */
+    --module-brand-b-accent: 199 89% 58%;        /* hover / light accent (sky-400) */
+    --module-brand-b-fg: 0 0% 100%;              /* text pe gradient */
+    --module-brand-b-ring: 199 89% 58%;          /* focus ring / accent border */
+    --module-brand-b-tint: 199 89% 96%;          /* fundal subtil (sky-50) */
+    --module-brand-b-chip-active-fg: 202 96% 26%; /* text pe chip activ (sky-900) */
+  }
+
+  .dark {
+    --background: 0 0% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 0 0% 9%;
+    --secondary: 0 0% 14.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 14.9%;
+    --muted-foreground: 0 0% 63.9%;
+    --accent: 0 0% 14.9%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 14.9%;
+    --input: 0 0% 14.9%;
+    --ring: 0 0% 83.1%;
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    /* Ticket form header — dark mode: preluat automat din --card / --card-foreground / --border
+       prin applyTheme.js. Dacă dorești culori diferite, setează explicit în ThemeEditor:
+       secțiunea "🎫 Header formular cerere" */
+    --ticket-header-bg: var(--card);
+    --ticket-header-bg-to: var(--card);
+    --ticket-header-fg: var(--card-foreground);
+    --ticket-header-fg-muted: var(--muted-foreground);
+    --ticket-header-border: var(--border);
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+
+    /* Module brand A (dark mode) — slightly brighter for contrast */
+    --module-brand-a-from: 38 92% 55%;
+    --module-brand-a-to: 21 90% 52%;
+    --module-brand-a-accent: 38 92% 65%;
+    --module-brand-a-fg: 0 0% 100%;
+
+    /* Module brand A extensii (dark mode) */
+    --module-brand-a-banner-bg: 38 92% 55%;
+    --module-brand-a-banner-fg: 0 0% 100%;
+    --module-brand-a-ring: 38 92% 65%;
+    --module-brand-a-shadow: 38 80% 55%;
+    --module-brand-a-card-from: 38 92% 60%;
+    --module-brand-a-card-to: 21 90% 55%;
+
+    /* Module brand B (dark mode) — brighter for contrast */
+    --module-brand-b-from: 199 89% 53%;
+    --module-brand-b-to: 201 90% 32%;
+    --module-brand-b-accent: 199 89% 63%;
+    --module-brand-b-fg: 0 0% 100%;
+    --module-brand-b-ring: 199 89% 63%;
+    --module-brand-b-tint: 201 90% 12%;
+    --module-brand-b-chip-active-fg: 199 89% 88%;
+  }
+}
+
+
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  /* Accessibility: respectă prefers-reduced-motion — dezactivează animațiile
+     decorative (spinners și loading progress rămân, sunt feedback funcțional). */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  /* Bottom-sheet safe-area pe mobil: orice [role="dialog"] full-width moșteneste
+     padding-ul safe-area (iPhone notch / gesture bar) */
+  [role="dialog"] {
+    overscroll-behavior: contain;
+  }
+
+  /* Toast safety-net: viewport-urile de toast (radix custom + sonner) nu trebuie
+     să înghite tap-urile UI-ului când sunt goale — pe mobil acopereau butoanele
+     din header (bug: „X din Asistent AI nu merge"). Toast-urile individuale
+     rămân interactive. */
+  div.fixed.z-\[100\][class*="flex-col-reverse"],
+  ol[data-sonner-toaster] {
+    pointer-events: none;
+  }
+  div.fixed.z-\[100\][class*="flex-col-reverse"] > div.group,
+  ol[data-sonner-toaster] > li {
+    pointer-events: auto;
+  }
+}
+
+/* ── TipTap Task List (AquaSmart Notes) ─────────────────────────────────────── */
+/* Blue checkbox + strikethrough for checked items */
+ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+}
+ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+ul[data-type="taskList"] li > label {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+ul[data-type="taskList"] li > label input[type="checkbox"] {
+  accent-color: #0891b2; /* cyan-600 */
+  width: 1rem;
+  height: 1rem;
+  cursor: pointer;
+}
+ul[data-type="taskList"] li > div {
+  flex: 1;
+}
+ul[data-type="taskList"] li[data-checked="true"] > div {
+  text-decoration: line-through;
+  color: #94a3b8; /* slate-400 */
+}
+
+/* ── TipTap editor focus outline removal ────────────────────────────────────── */
+.ProseMirror:focus {
+  outline: none;
+}
+
+/* ==================== MOBILE RESPONSIVE STYLES ==================== */
+
+/* Mobile-first padding adjustments */
+@layer utilities {
+  .mobile-padding {
+    @apply px-4 sm:px-6 lg:px-8;
+  }
+  
+  .mobile-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+}
+
+/* Responsive font sizes */
+@media (max-width: 640px) {
+  .page-title {
+    @apply text-xl sm:text-2xl md:text-3xl;
+  }
+  
+  .page-subtitle {
+    @apply text-sm sm:text-base;
+  }
+  
+  /* Fix overflowing content on mobile */
+  .overflow-hidden-mobile {
+    @apply overflow-hidden;
+  }
+  
+  /* Mobile card adjustments */
+  .card-mobile {
+    @apply mx-0 rounded-lg;
+  }
+  
+  /* Mobile dialog adjustments */
+  [role="dialog"] {
+    @apply max-w-[95vw] mx-auto;
+  }
+  
+  /* Smaller buttons on mobile */
+  .btn-mobile {
+    @apply text-sm px-3 py-2;
+  }
+  
+  /* Mobile table - horizontal scroll */
+  .table-container {
+    @apply overflow-x-auto -mx-4 px-4;
+  }
+}
+
+/* Tablet adjustments */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .page-title {
+    @apply text-2xl md:text-3xl;
+  }
+}
+
+/* Mobile tabs - scrollable (targetele rămân 44px prin utilitarele TabsTrigger) */
+@media (max-width: 768px) {
+  [role="tablist"] {
+    @apply flex overflow-x-auto whitespace-nowrap pb-2 -mx-2 px-2 scrollbar-hide;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  [role="tablist"]::-webkit-scrollbar {
+    display: none;
+  }
+  
+  [role="tab"] {
+    @apply flex-shrink-0 text-xs sm:text-sm px-3;
+  }
+}
+
+/* Mobile navigation adjustments */
+@media (max-width: 640px) {
+  .nav-mobile {
+    @apply flex-col gap-2;
+  }
+  
+  /* Full width buttons on mobile */
+  .btn-full-mobile {
+    @apply w-full;
+  }
+  
+  /* Stack layouts on mobile */
+  .stack-mobile {
+    @apply flex-col;
+  }
+  
+  /* Grid adjustments */
+  .grid-mobile-1 {
+    @apply grid-cols-1;
+  }
+}
+
+/* Hide scrollbar utility */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Mobile-friendly touch targets */
+@media (max-width: 640px) {
+  button:not(.h-6):not(.h-7):not(.h-8):not(.h-9):not([data-radix-collection-item]):not([role="tab"]), 
+  [role="button"]:not(.h-6):not(.h-7):not(.h-8):not(.h-9),
+  a:not(.h-6):not(.h-7):not(.h-8):not(.h-9):not(.text-xs):not(.badge),
+  input[type="checkbox"],
+  input[type="radio"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Explicit override: butoanele icoane-compacte (h-6/h-7) din tabele sunt
+     exceptate; tab-urile NU (data-radix-collection-item e pus și pe tab-urile
+     Radix — le zero-a la 32px pe mobil, fix bug-ul „tab-uri greu de atins"). */
+  button.h-6, button.h-7 {
+    min-height: unset;
+    min-width: unset;
+  }
+  
+  /* Smaller inputs keep their size */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  textarea,
+  select {
+    min-height: 44px;
+    @apply text-base; /* Prevents zoom on iOS */
+  }
+}
+
+/* Safe area insets for modern phones with notches */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  
+  .safe-area-top {
+    padding-top: env(safe-area-inset-top);
+  }
+}
+
+/* Mobile sticky header */
+.sticky-header-mobile {
+  @apply sticky top-0 z-50 bg-white/95 backdrop-blur-lg border-b;
+}
+
+/* Mobile bottom actions bar */
+.bottom-actions-mobile {
+  @apply fixed bottom-0 left-0 right-0 bg-white border-t p-4 z-50;
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* ==================== TipTap / ProseMirror Editor Styles ==================== */
+
+/* AquaSmart Notes Editor — no extra padding */
+.tiptap-editor .ProseMirror {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.tiptap-editor .ProseMirror p {
+  margin: 0.25em 0;
+  padding: 0;
+}
+
+/* Override Tailwind prose padding for AquaSmart notes */
+.tiptap-editor.prose p,
+.tiptap-editor.prose h1,
+.tiptap-editor.prose h2,
+.tiptap-editor.prose h3,
+.tiptap-editor.prose ul,
+.tiptap-editor.prose ol,
+.tiptap-editor.prose blockquote,
+.tiptap-editor.prose pre {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.tiptap-editor.prose ul,
+.tiptap-editor.prose ol {
+  padding-left: 1.25em !important;
+}
+
+.ProseMirror img {
+  max-width: 100%;
+  height: auto;
+  display: inline-block;
+}
+
+.ProseMirror table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: auto;
+}
+
+.ProseMirror table td,
+.ProseMirror table th {
+  border: 1px solid #ccc;
+  padding: 6px 8px;
+  vertical-align: top;
+}
+
+.ProseMirror table th {
+  background-color: #f5f5f5;
+  font-weight: 600;
+}
+
+.ProseMirror hr {
+  border: none;
+  border-top: 2px solid #333;
+  margin: 20px 0;
+}
+
+.ProseMirror p[style*="text-align:center"],
+.ProseMirror p[style*="text-align: center"] {
+  text-align: center;
+}
+
+.ProseMirror p[style*="text-align:justify"],
+.ProseMirror p[style*="text-align: justify"] {
+  text-align: justify;
+}
+
+.ProseMirror p[style*="text-align:right"],
+.ProseMirror p[style*="text-align: right"] {
+  text-align: right;
+}
+
+/* SECTIUNI ELIMINATE (document-A4/page-break/print/touch-module): patternuri reusabile raman in templates/_reference/index.css.REFERENCE.css */

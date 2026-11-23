@@ -1,0 +1,50 @@
+fastapi==0.115.0
+uvicorn[standard]==0.32.0
+pydantic==2.9.2
+pydantic-settings==2.6.0
+sqlalchemy==2.0.36
+alembic==1.14.0
+asyncpg==0.30.0
+psycopg2-binary==2.9.10
+redis==5.2.0
+kombu==5.5.4
+celery==5.4.0
+flower==2.0.1
+python-jose[cryptography]==3.4.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
+python-multipart==0.0.20
+aiofiles==24.1.0
+python-dotenv==1.2.1
+pydantic-core==2.23.4
+httpx==0.28.1
+elasticsearch==8.16.0
+motor==3.6.0
+kafka-python==2.3.2
+aiokafka==0.11.0
+msal==1.31.0
+azure-identity==1.19.0
+pypdf==5.5.0
+python-docx==1.1.2
+mammoth==1.11.0   # R2 (Amendment 2): verified via pip show in backend container — suite (616 tests) ran against 1.11.0; keep pinned
+reportlab==4.2.5
+dbfread>=2.0.7
+pdf2docx==0.5.8
+openpyxl>=3.1
+trafilatura>=1.6
+
+# ── # (opțional) procesare documente: Pillow, PyMuPDF, python-docx
+docxtpl==0.20.2        # LGPL — use as unmodified pip dependency, do NOT vendor (Appendix D)
+jsonschema==4.23.0     # LLM AST output validation (SS10.5)
+docx2python==3.0.0     # tests only — golden round-trip assertions (SS11)
+lxml==5.3.0
+Pillow>=10.0.0         # doc-editor — analiza asset-urilor template (header/footer)
+PyMuPDF>=1.24.0        # doc-editor — AGPL, DOAR template_analyzer/template_verify; builder-ul nu-l necesita
+                       # (dacă licența devine blocker: pdfminer.six MIT sau tool separat)
+
+# Testing
+pytest==8.0.0
+pytest-asyncio==0.23.0
+pytest-cov==4.1.0
+pytest-mock==3.12.0
+sentry-sdk[fastapi]==2.19.2

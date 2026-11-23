@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>{{ORG_NAME}}</title>
+    <!--
+      No-flash theme bootstrap: ruleaza SINCRON inainte de orice altceva
+      (chiar inainte de CSS Tailwind) ca sa seteze clasa .dark si data-theme
+      pe <html>. Fara asta, primul render arata cu culorile light (bg-white,
+      bg-gradient cu slate-50/via-white) pana cand React face fetch async
+      la /api/themes/public si aplica tema.
+      Citim preferinta din localStorage (setata de ThemeSelector).
+    -->
+    <script>
+      (function() {
+        try {
+          var PREF_KEY = 'portal_theme_preference';
+          var SLUG_KEY = 'portal_theme_slug';
+          var pref = localStorage.getItem(PREF_KEY) || 'light';
+          var slug = localStorage.getItem(SLUG_KEY);
+          // Daca preferinta e 'auto', folosim preferinta sistemului
+          if (pref === 'auto') {
+            var darkScheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            slug = darkScheme ? 'dark' : 'light';
+          } else if (!slug) {
+            slug = pref; // 'light' sau 'dark'
+          }
+          // Setam data-theme pe <html> - util pentru :root[data-theme="dark"] din CSS
+          document.documentElement.setAttribute('data-theme', slug);
+          // Setam clasa .dark daca e dark
+          if (slug === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+          // Expune preferinta global ca applyTheme.js sa o poata citi fara timing issues
+          window.__PORTAL_THEME_PREF__ = pref;
+          window.__PORTAL_THEME_SLUG__ = slug;
+        } catch (e) {
+          // localStorage poate fi blocat in private mode; default light
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

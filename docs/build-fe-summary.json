@@ -1,0 +1,142 @@
+{
+  "copied": [
+    "vite.config.js",
+    "vitest.config.js",
+    "postcss.config.js",
+    "jsconfig.json",
+    "eslint.config.js",
+    "tailwind.config.js",
+    "components.json",
+    "src/index.css",
+    "src/api/apiClient.js",
+    "src/lib/utils.js",
+    "src/lib/query-client.js",
+    "src/lib/AuthContext.jsx",
+    "src/lib/SiteSettingsContext.jsx",
+    "src/lib/applyTheme.js",
+    "src/lib/WebSocketContext.jsx",
+    "src/lib/PageNotFound.jsx",
+    "src/components/ErrorBoundary.jsx",
+    "src/components/UserNotRegisteredError.jsx",
+    "src/components/AIChatWidget.jsx",
+    "src/components/ui/EmptyState.jsx",
+    "src/components/ui/ConfirmHost.jsx",
+    "src/hooks/use-mobile.jsx",
+    "src/Layout.jsx",
+    "src/components/ui/* (49 fisiere)",
+    "src/pages.config.js",
+    "index.html",
+    "src/components/BrandIdentity.jsx",
+    "src/api/apiClient.js",
+    "src/main.jsx",
+    "src/App.jsx",
+    "src/pages.config.js",
+    "template:landing/Dashboard.jsx",
+    "template:landing/AppCard.jsx",
+    "template:dashboard/MyTickets.jsx",
+    "template:editor-with-canvas/CanvasEditor.jsx",
+    "template:editor-with-canvas/CanvasDashboard.jsx",
+    "template:editor-with-canvas/CanvasAdminConfig.jsx",
+    "package.json (MINIMALIZAT)"
+  ],
+  "missing": [],
+  "skipped_placeholder": [
+    "index.html :: <title>AquaFlow</title>",
+    "src/components/BrandIdentity.jsx :: 'AquaFlow'"
+  ],
+  "leaks": [
+    {
+      "file": "frontend/vitest.config.js",
+      "count": 1,
+      "pats": [
+        "caiet"
+      ]
+    },
+    {
+      "file": "frontend/src/pages.config.js",
+      "count": 1,
+      "pats": [
+        "aquatim"
+      ]
+    },
+    {
+      "file": "frontend/src/index.css",
+      "count": 95,
+      "pats": [
+        "aquakeys",
+        "aquatim",
+        "caiet",
+        "scada"
+      ]
+    },
+    {
+      "file": "frontend/src/Layout.jsx",
+      "count": 42,
+      "pats": [
+        "aquaflow",
+        "aquakeys",
+        "base44",
+        "caiet"
+      ]
+    },
+    {
+      "file": "frontend/src/api/apiClient.js",
+      "count": 30,
+      "pats": [
+        "caiet",
+        "scada"
+      ]
+    },
+    {
+      "file": "frontend/src/components/AIChatWidget.jsx",
+      "count": 4,
+      "pats": [
+        "caiet"
+      ]
+    },
+    {
+      "file": "frontend/src/components/BrandIdentity.jsx",
+      "count": 2,
+      "pats": [
+        "aquaflow",
+        "scada"
+      ]
+    },
+    {
+      "file": "frontend/src/components/ui/popover.jsx",
+      "count": 1,
+      "pats": [
+        "scada"
+      ]
+    },
+    {
+      "file": "frontend/src/components/ui/AppCard.jsx",
+      "count": 3,
+      "pats": [
+        "base44"
+      ]
+    },
+    {
+      "file": "frontend/src/lib/AuthContext.jsx",
+      "count": 4,
+      "pats": [
+        "aquakeys",
+        "scada"
+      ]
+    },
+    {
+      "file": "frontend/src/lib/PageNotFound.jsx",
+      "count": 3,
+      "pats": [
+        "base44"
+      ]
+    },
+    {
+      "file": "frontend/src/lib/WebSocketContext.jsx",
+      "count": 11,
+      "pats": [
+        "aquakeys"
+      ]
+    }
+  ]
+}
