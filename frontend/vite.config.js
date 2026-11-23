@@ -16,15 +16,15 @@ export default defineConfig({
     // (lipsea: cererile mergeau la serverul Vite și primeau 404 + CORS).
     proxy: {
       '/api': {
-        target: 'http://localhost:8000',
+        target: 'http://localhost:8110',
         changeOrigin: true,
       },
       '/ws': {
-        target: 'ws://localhost:8000',
+        target: 'ws://localhost:8110',
         ws: true,
       },
       '/api/ws': {
-        target: 'ws://localhost:8000',
+        target: 'ws://localhost:8110',
         ws: true,
       },
     },

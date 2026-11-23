@@ -55,7 +55,7 @@ export default function Layout({ children, currentPageName }) {
   const { on, isConnected } = useWebSocket();
   
   // Site name si logo din setari sau default
-  const siteName = settings?.site?.siteName || '{{ORG_NAME}}';
+  const siteName = settings?.site?.siteName || 'RoCasScan';
   const logoUrl = settings?.site?.logoUrl;
 
   // Actualizeaza titlul si favicon-ul paginii in browser tab
@@ -262,9 +262,9 @@ export default function Layout({ children, currentPageName }) {
     { name: 'MyTickets', label: 'Cererile mele', icon: Ticket },
   ];
 
-  // {{NAV_ITEMS}} — push-uri de pagini per-modul: navItems.push({ name, label, icon }) (pattern: templates/_reference)
+  // procas: dashboard, dispozitive — push-uri de pagini per-modul: navItems.push({ name, label, icon }) (pattern: templates/_reference)
   // Full-screen editors: hide navigation entirely
-  if (currentPageName === 'CanvasEditor' /* {{EDITOR_ROUTES}} */) {
+  if (currentPageName === 'CanvasEditor' /* rocas-viewer */) {
     return <>{children}</>;
   }
 
@@ -319,7 +319,7 @@ export default function Layout({ children, currentPageName }) {
 
             {/* Right Side */}
             <div className="flex items-center gap-1 sm:gap-2">
-              {/* {{NOTIFICATION_BELL}} — re-activeaza dupa copierea componentei (v. templates/_reference) */}
+              {/* rocas-nu-este-bell — re-activeaza dupa copierea componentei (v. templates/_reference) */}
 
               {/* User Menu */}
               <DropdownMenu>

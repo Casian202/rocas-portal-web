@@ -534,7 +534,7 @@ export default function AIChatWidget() {
   // Don't render if AI is disabled or user has no access
   if (!aiEnabled || !hasAccess) return null;
 
-  // Don't render on editor pages that ship their own chat ({{EDITOR_ROUTES}})
+  // Don't render on editor pages that ship their own chat (rocas-viewer)
   const pathname = location.pathname || '';
     // overlap the OnlyOffice bottom toolbar (bottom-right collision).
   if (pathname.includes('CanvasEditor')) return null;

@@ -15,7 +15,7 @@ const apiClient = axios.create({
 // Request interceptor - add JWT token to all requests
 apiClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('{{TOKEN_KEY}}');
+    const token = localStorage.getItem('rocas_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -94,7 +94,7 @@ apiClient.interceptors.response.use(
             const newToken = backendResponse.data.access_token;
             
             // Update stored tokens
-            localStorage.setItem('{{TOKEN_KEY}}', newToken);
+            localStorage.setItem('rocas_token', newToken);
             localStorage.setItem('admin_user', JSON.stringify(backendResponse.data.user));
             
             isRefreshingToken = false;
@@ -122,7 +122,7 @@ apiClient.interceptors.response.use(
 
         // Only redirect if refresh failed completely (not 429/5xx)
         console.warn('Session expired - redirecting to login');
-        localStorage.removeItem('{{TOKEN_KEY}}');
+        localStorage.removeItem('rocas_token');
         localStorage.removeItem('admin_user');
         window.location.href = '/LoginPage';
       }
@@ -298,7 +298,7 @@ export const api = {
     },
     logout: () => {
       console.log('Logout called');
-      localStorage.removeItem('{{TOKEN_KEY}}');
+      localStorage.removeItem('rocas_token');
       localStorage.removeItem('admin_user');
       window.location.href = '/LoginPage';
     },
@@ -414,7 +414,7 @@ export const api = {
      *   for await (const event of api.ai.chatStream(email, data)) { ... }
      */
     chatStream: async function* (userEmail, data) {
-      const token = localStorage.getItem('token') || localStorage.getItem('{{TOKEN_KEY}}') || '';
+      const token = localStorage.getItem('token') || localStorage.getItem('rocas_token') || '';
       const baseUrl = apiClient.defaults?.baseURL || '';
       const url = `${baseUrl}/api/ai/chat/stream/${encodeURIComponent(userEmail)}`;
       const response = await fetch(url, {

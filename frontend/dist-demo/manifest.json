@@ -1,0 +1,7 @@
+{
+ "name": "RoCasScan",
+ "short_name": "RoCasScan",
+ "start_url": "/",
+ "display": "standalone",
+ "icons": [{ "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

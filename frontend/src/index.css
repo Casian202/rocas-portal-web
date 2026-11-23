@@ -480,3 +480,16 @@ ul[data-type="taskList"] li[data-checked="true"] > div {
 }
 
 /* SECTIUNI ELIMINATE (document-A4/page-break/print/touch-module): patternuri reusabile raman in templates/_reference/index.css.REFERENCE.css */
+
+/* ── RoCasScan brand (adăugat la generare) ─────────────────────────────── */
+:root {
+  --rc-blue-deep: #0A1A3C;
+  --rc-blue: #12306B;
+  --rc-cyan: #22D3EE;
+  --rc-cyan-ink: #0E7490;
+  --rc-paper: #F6F8FC;
+}
+body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }
+h1, h2, h3 { font-family: 'Space Grotesk', 'Inter', ui-sans-serif, sans-serif; letter-spacing: -0.015em; }
+.rc-display { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+::selection { background: rgba(34, 211, 238, 0.25); }

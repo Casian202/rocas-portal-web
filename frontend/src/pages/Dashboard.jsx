@@ -4,11 +4,11 @@ import { Button } from '@/components/ui/button'
 
 // Dashboard generic minimal — înlocuiește cu template-urile din templates/ (landing/dashboard/editor-with-canvas)
 export default function Dashboard() {
-    const rows = [] // {{LIST_ITEMS}} — conectează la api.users.list() / api.notifications.list() etc.
+    const rows = [] // rocas — conectează la api.users.list() / api.notifications.list() etc.
   return (
     <div className="p-6 space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold">Bine ai venit la {{ORG_NAME}}</h1>
+        <h1 className="text-2xl font-semibold">Bine ai venit la RoCasScan</h1>
         <p className="text-sm text-muted-foreground">Scaffold funcțional generat din A.R.I.S. Generator Web.</p>
       </div>
       <div className="grid gap-3 md:grid-cols-3">
@@ -19,7 +19,7 @@ export default function Dashboard() {
           )
         })}
       </div>
-      <p className="text-xs text-muted-foreground">Liste: {rows.length} — conectează-le la endpoint-urile proprii ({{DATA_ENDPOINT}}).</p>
+      <p className="text-xs text-muted-foreground">Liste: {rows.length} — conectează-le la endpoint-urile proprii (rocas/projects).</p>
     </div>
   )
 }

@@ -66,8 +66,9 @@ export const AuthProvider = ({ children }) => {
       }
 
       // Check for admin token first
-      const adminToken = localStorage.getItem('admin_token');
-      const adminUser = localStorage.getItem('admin_user');
+      // RoCas portal: sesiunea locală (rocas_token/rocas_user) este echivalentă cu sesiunea admin-locală.
+      const adminToken = localStorage.getItem('admin_token') || localStorage.getItem('rocas_token');
+      const adminUser = localStorage.getItem('admin_user') || localStorage.getItem('rocas_user');
 
       // Wait for MSAL to initialize and handle redirect
       try {
@@ -130,7 +131,7 @@ export const AuthProvider = ({ children }) => {
               localStorage.removeItem('admin_user');
               setIsLoadingAuth(false);
               if (window.location.pathname !== '/LoginPage' &&
-                  window.location.pathname !== '/' && // landing public ({{PUBLIC_ROUTES}}) &&
+                  window.location.pathname !== '/' && // landing public (rocas-landing) &&
                 !window.location.pathname.endsWith('.html') && !window.location.pathname.startsWith('/public/') &&
                   !window.location.pathname.startsWith('/terti') &&
                   !window.location.pathname.startsWith('/reset-password/')) {
@@ -341,7 +342,7 @@ export const AuthProvider = ({ children }) => {
   // refresh ca WebSocketContext să poată redescărca profilul la eveniment propriu.
   const refreshUserFromBackend = useCallback(async () => {
     try {
-      const res = await apiClient.get('/api/{{PROFILE_ENDPOINT}}');
+      const res = await apiClient.get('/api/rocas/auth/me');
       const fresh = res.data;
       if (!fresh?.email) return;
       // Merge, nu overwrite: /me întoarce doar 6 câmpuri (email, roluri, etc.).
@@ -356,7 +357,7 @@ export const AuthProvider = ({ children }) => {
       const merged = { ...prev, ...fresh };
       localStorage.setItem('admin_user', JSON.stringify(merged));
       setUser(merged);
-      console.log('[Auth] User profile refreshed from /api/{{PROFILE_ENDPOINT}}');
+      console.log('[Auth] User profile refreshed from /api/rocas/auth/me');
     } catch (err) {
       console.warn('[Auth] Could not refresh user profile:', err?.message);
     }

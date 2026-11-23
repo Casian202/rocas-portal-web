@@ -5,11 +5,11 @@ import { Button } from '@/components/ui/button'
 export default function SettingsPage() {
   return (
     <div className="p-6 space-y-4">
-      <h1 className="text-2xl font-semibold">Setări {{ORG_NAME}}</h1>
+      <h1 className="text-2xl font-semibold">Setări RoCasScan</h1>
       <Card><CardHeader><CardTitle className="text-base">General</CardTitle></CardHeader>
         <CardContent className="flex items-center gap-3">
           <Button size="sm" variant="outline">Salvează (placeholder)</Button>
-          <span className="text-xs text-muted-foreground">conectează cu api settings ({{DATA_ENDPOINT}})</span>
+          <span className="text-xs text-muted-foreground">conectează cu api settings (rocas/projects)</span>
         </CardContent></Card>
     </div>
   )

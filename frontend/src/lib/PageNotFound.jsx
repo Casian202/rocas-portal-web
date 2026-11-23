@@ -11,7 +11,7 @@ export default function PageNotFound({}) {
         queryKey: ['user'],
         queryFn: async () => {
             try {
-                const user = await api.auth.me(); // {{PROFILE_ME_ENDPOINT}}
+                const user = await api.auth.me(); // rocas/auth/me
                 return { user, isAuthenticated: true };
             } catch (error) {
                 return { user: null, isAuthenticated: false };

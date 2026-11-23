@@ -7,7 +7,7 @@ export default function BrandIdentity() {
 
   useEffect(() => {
     const site = settings?.site || {};
-    const siteName = site.siteName || '{{ORG_NAME}}';
+    const siteName = site.siteName || 'RoCasScan';
     const iconUrl = site.logoUrl || '';
 
     document.title = siteName;
