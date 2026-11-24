@@ -16,7 +16,7 @@ export function SiteSettingsProvider({ children }) {
 
   useEffect(() => {
     loadSettings();
-    loadThemesAndApply();
+    // RoCas portal: NU încarcă themes (scaffold) — folosește brand fix albastru+cyan
   }, []);
 
   // Listener pentru preferința sistemului (când userul are 'auto')

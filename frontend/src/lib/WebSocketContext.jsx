@@ -260,7 +260,7 @@ export const WebSocketProvider = ({ children }) => {
       };
       
       ws.current.onclose = (event) => {
-        console.log('[WS] Disconnected, code:', event.code, 'reason:', event.reason);
+        // [WS] Disconnected (portal RoCas: nu folosim WS)
         setIsConnected(false);
 
         // Clear ping interval
@@ -301,7 +301,7 @@ export const WebSocketProvider = ({ children }) => {
   }, [user, fetchWsToken]);
 
   const disconnect = useCallback(() => {
-    console.log('[WS] Disconnecting...');
+    // portal RoCas: fără loguri WS (sesiunea folosește JWT Bearer, nu WebSocket)
     // Task F: un connect async în zbor (fetch ws-token) devine nul și inoperant.
     connectGenerationRef.current++;
     
