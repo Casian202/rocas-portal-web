@@ -75,6 +75,22 @@ export const rocas = {
   copilotChat: (projectId, p) => req('POST', `/projects/${projectId}/copilot/chat`, { body: p }),
   copilotHistory: (projectId) => req('GET', `/projects/${projectId}/copilot/history`),
 
+  // SolidCraft engine (aplicare ops + export)
+  solidApply: (projectId, body) => req('POST', `/projects/${projectId}/solidcraft/apply`, { body }),
+  solidExport: async (projectId, body) => {
+    const res = await fetch(`${base}/projects/${projectId}/solidcraft/export`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify(body),
+    })
+    if (res.status === 401) { rocasLogout(); window.location.href = '/LoginPage' }
+    if (!res.ok) {
+      const j = res.headers.get('content-type')?.includes('json') ? await res.json() : null
+      throw Object.assign(new Error(j?.detail || 'Export eșuat'), { status: res.status })
+    }
+    return res.blob()
+  },
+
   // Model catalog (Ollama local + cloud)
   models: () => req('GET', '/llm/models'),
 

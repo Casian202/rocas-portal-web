@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from config import settings
 from database import init_db
-from routers import auth, projects, uploads, jobs, artifacts, devices, copilot, llm_models, capture, admin, public
+from routers import auth, projects, uploads, jobs, artifacts, devices, copilot, llm_models, capture, admin, public, solidcraft
 
 logging.basicConfig(level=logging.INFO if settings.DEBUG is False else logging.DEBUG)
 logger = logging.getLogger("rocas-main")
@@ -43,6 +43,7 @@ app.include_router(llm_models.router)
 app.include_router(capture.router)
 app.include_router(admin.router)
 app.include_router(public.router)
+app.include_router(solidcraft.router)
 from routers import settings_scaffold
 app.include_router(settings_scaffold.router)
 

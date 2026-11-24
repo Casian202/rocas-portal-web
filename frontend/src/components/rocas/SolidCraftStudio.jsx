@@ -1,158 +1,268 @@
-import { useEffect, useState } from 'react'
-import { Wrench, Sparkles, Download, Check, Save } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Wrench, Sparkles, Download, Plus, Save, Settings2, Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { rocas } from '@/api/rocas'
-import { toast } from 'sonner'
+import Viewer3D from './Viewer3D'
 import ModelPicker from './ModelPicker'
+import { toast } from 'sonner'
 
-/* SolidCraft Studio (web, integrare demo): preia scanarea → scripturi JSON SolidCraft
-   (generate de copilot cu modelul PROIECTULUI) + editor de script + markers de aplicare. */
+/* SolidCraft Studio — motor real în portal:
+   - import scanare din proiect (mesh/capture),
+   - ops parametrice cu preview 3D (Viewer3D),
+   - copilot (model AI ales la creare proiect) → script JSON SolidCraft,
+   - APPLY → backend trimesh ⇒ artefact real nou în proiect,
+   - EXPORT STEP (facet B-REP real ISO-10303-21) / STL / OBJ / GLB / PLY,
+   - setări sincronizate cu Administrare (export_targets, engine). */
+
+const OP_DEFS = [
+  { tool: 'transform', label: 'Transformare', params: { scale: 1.0, rotate_z_deg: 0, translate: [0, 0, 0] } },
+  { tool: 'mirror', label: 'Oglindire', params: { axis: 'y' } },
+  { tool: 'decimate', label: 'Decimare', params: { ratio: 0.5 } },
+  { tool: 'measure', label: 'Măsurători', params: {} },
+  { tool: 'repair_info', label: 'Diagnostic', params: {} },
+]
+
 export default function SolidCraftStudio({ project, artifacts, token, onRefresh }) {
-  const [targetArtifact, setTargetArtifact] = useState(null)
-  const [script, setScript] = useState('')
-  const [applied, setApplied] = useState([])
-  const [input, setInput] = useState('')
+  const [target, setTarget] = useState(null)
+  const [ops, setOps] = useState([])
+  const [report, setReport] = useState([])
   const [busy, setBusy] = useState(false)
-  const [engine, setEngine] = useState(null)
+  const [exporting, setExporting] = useState('')
+  const [settings, setSettings] = useState(null)
+  const [canAdmin, setCanAdmin] = useState(false)
+  const [engineUrlDraft, setEngineUrlDraft] = useState('')
 
   useEffect(() => {
-    // artefact implicit: cel mai recent mesh/capture
-    const cand = artifacts?.find((a) => a.kind === 'mesh') || artifacts?.[0]
-    if (cand && !targetArtifact) setTargetArtifact(cand)
+    rocas.adminGet('solidcraft').then((r) => {
+      setSettings(r.value || {})
+      setCanAdmin(true)
+    }).catch(() => setCanAdmin(false))
+  }, [])
+
+  useEffect(() => {
+    // artefact sursă implicit: primul capture, apoi primul mesh
+    const cand = artifacts?.find((a) => a.kind === 'capture') || artifacts?.find((a) => a.kind === 'mesh') || artifacts?.[0]
+    if (cand && (!target || !artifacts.some((a) => a.id === target.id))) setTarget(cand)
   }, [artifacts]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    // setările SolidCraft din admin (default engine etc.)
-    rocas.adminGet('solidcraft').then((r) => setEngine(r.value)).catch(() => {})
-    // scena salvată per proiect (editor web: load pe mount)
-    rocas.sceneGet(project.id).then((r) => {
-      const scene = r.scene || {}
-      if (scene.script) setScript(JSON.stringify(scene.script, null, 2))
-    }).catch(() => {})
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const addOp = (def) => setOps((o) => [...o, { tool: def.tool, params: structuredClone(def.params) }])
+  const exportTargets = settings?.export_targets || ['step', 'stl', 'obj', 'glb', 'ply']
 
-  const genScript = async (e) => {
-    e.preventDefault()
-    if (!input.trim() || busy) return
+  const apply = async () => {
+    if (!target || ops.length === 0) {
+      toast('Alege artefactul și adaugă cel puțin o operație')
+      return
+    }
     setBusy(true)
     try {
-      const ans = await rocas.copilotChat(project.id, { prompt: input.trim() })
-      if (ans.recipe) setScript(JSON.stringify(ans.recipe, null, 2))
-      setInput('')
-    } catch (err) {
-      if (err.status === 403) toast.error('Copilot oprit — alege local/cloud în acest proiect')
-      else if (err.status === 404) toast.error('Setări admin indisponibile (contul tău nu e admin)')
-      else toast.error(err.message)
+      const res = await rocas.solidApply(project.id, {
+        artifact_id: target.id, ops, name: 'solidcraft_' + Date.now().toString(36),
+      })
+      const failed = res.report.filter((r) => !r.ok)
+      if (failed.length === 0) {
+        const m = res.report.find((r) => r.tool === 'measure')
+        toast.success(`Aplicat — artefact nou: ${res.artifact.name}` + (m ? ` · volum ${m.volume} mm³` : ''))
+      } else {
+        toast.warning('Aplicat parțial — verifică raportul')
+      }
+      setReport(res.report)
+      onRefresh?.()
+    } catch (e) {
+      toast.error(e.message || 'Aplicarea nu a reușit')
     } finally { setBusy(false) }
   }
 
-  const validateScript = (raw) => {
+  const genScript = async (e) => {
+    e.preventDefault()
+    if (!project.llm_mode || project.llm_mode === 'off') {
+      toast.error('Copilot oprit pentru acest proiect (Setări → copilot local/cloud)')
+      return
+    }
+    const prompt = window.prompt(`Copilot (model: ${project.llm_model || 'demo'}) — ce vrei să faci pe scanare?`,
+      'scale 1.2 + măsurători')
+    if (!prompt) return
+    setBusy(true)
     try {
-      const o = JSON.parse(raw)
-      if (!o.name || !Array.isArray(o.steps)) return { ok: false, err: 'Câmpurile „name” și „steps” sunt obligatorii' }
-      return { ok: true, o }
-    } catch (e) { return { ok: false, err: 'JSON invalid' } }
+      const ans = await rocas.copilotChat(project.id, { prompt })
+      // mapăm rețeta în ops reali (doar tool-uri din allowlist-ul motorului)
+      const mapped = (ans.recipe?.steps || [])
+        .filter((s) => OP_DEFS.some((d) => d.tool === s.tool || ['decimate', 'transform'].includes(s.tool)))
+        .map((s) => ({ tool: s.tool, params: s.params || {} }))
+      setOps((o) => [...o, ...mapped])
+      toast(`Script ${ans.source === 'llm' ? 'generat de ' + (project.llm_model || 'model') : 'demo'} — ${mapped.length} ops adăugate`)
+    } catch (err) {
+      toast.error(err.message || 'Copilot error')
+    } finally { setBusy(false) }
   }
 
-  const apply = async () => {
-    const v = validateScript(script)
-    if (!v.ok) { toast.error(v.err); return }
-    setApplied((a) => [...a, { name: v.o.name, steps: v.o.steps, at: new Date().toLocaleTimeString('ro-RO') }])
-    toast(`Script „${v.o.name}” aplicat pe „${targetArtifact?.name || '—'}” (istoric salvat în timeline)`)
+  const doExport = async (fmt) => {
+    if (!target) return
+    setExporting(fmt)
+    try {
+      const blob = await rocas.solidExport(project.id, { artifact_id: target.id, format: fmt })
+      const mime = fmt === 'step' ? 'application/step' : 'application/octet-stream'
+      const el = document.createElement('a')
+      el.href = URL.createObjectURL(new Blob([blob], { type: mime }))
+      el.download = `solidcraft_${(target.name || 'model').replace(/\.[^.]+$/, '')}.${fmt}`
+      el.click()
+      URL.revokeObjectURL(el.href)
+      toast.success(`Export ${fmt.toUpperCase()} descărcat (${Math.round(blob.size / 1024)} KB)`)
+    } catch (e) {
+      if (e.status === 403) toast.warning(e.message)
+      else toast.error(e.message || 'Export eșuat')
+    } finally { setExporting('') }
+  }
+
+  const saveSettings = async () => {
+    await rocas.adminPut('solidcraft', settings)
+    toast('Setări salvate (sincronizate cu motorul portal)')
   }
 
   const mesh = artifacts?.filter((a) => ['mesh', 'capture'].includes(a.kind)) || []
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_1fr]">
+    <div className="space-y-5 lg:grid lg:grid-cols-[1fr_1.15fr] lg:gap-5">
       <div className="space-y-4">
+        {/* sursă */}
         <div className="rounded-lg border bg-white p-4">
-          <div className="mb-2 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm font-medium">
-              <Wrench className="h-4 w-4 text-cyan-700" /> SolidCraft — modelare pe scanare
-            </div>
-            <span className="text-[11px] text-slate-400">
-              engine: {engine?.engine_url || '—'}
-            </span>
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <Wrench className="h-4 w-4 text-cyan-700" /> Import scanare din proiect
           </div>
-          <p className="mb-3 text-xs text-slate-500">
-            Importă scanarea și modelează parametric: alegi artefactul, scrii cerința în română,
-            copilotul (modelul <span className="font-medium">{project.llm_model || 'demo'}</span>) generează
-            scriptul JSON SolidCraft, îl validezi și aplici pe timeline.
-          </p>
-          <div className="space-y-2 text-xs">
-            <div className="font-medium text-slate-600">Artefact sursă</div>
-            <select value={targetArtifact?.id || ''} onChange={(e) => setTargetArtifact(artifacts.find((a) => a.id === e.target.value))}
+          <div className="mt-2 space-y-1.5">
+            <select value={target?.id || ''} onChange={(e) => setTarget(artifacts.find((a) => a.id === e.target.value))}
               className="w-full rounded-md border border-slate-300 px-2 py-1.5 text-xs">
               <option value="">— alege scanarea —</option>
-              {mesh.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.kind})</option>)}
+              {mesh.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.kind}, {(a.size_bytes / 1024).toFixed(0)} KB)</option>)}
             </select>
           </div>
+          <div className="mt-3" style={{ height: 300 }}>
+            <Viewer3D artifact={target} token={token} />
+          </div>
         </div>
 
-        <form onSubmit={genScript} className="rounded-lg border bg-white p-4">
-          <div className="mb-2 flex items-center gap-2 text-sm font-medium">
-            <Sparkles className="h-4 w-4 text-cyan-700" /> Copilot SolidCraft (model per proiect)
-          </div>
-          <div className="mb-2"><ModelPicker compact value={project.llm_model} onChange={(m) => {}} /></div>
-          <div className="flex gap-2">
-            <Textarea rows={2} value={input} onChange={(e) => setInput(e.target.value)}
-              placeholder="ex: din mesh-ul scanat, fă carcasă parametrică cu colțuri rotunjite și exportă STEP" />
-            <Button type="submit" disabled={busy} className="h-auto bg-[#0A1A3C] hover:bg-[#12306B]">Generează</Button>
-          </div>
-        </form>
-      </div>
-
-      <div className="space-y-4">
+        {/* ops + apply */}
         <div className="rounded-lg border bg-white p-4">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-sm font-medium">Script SolidCraft (JSON)</span>
-            <div className="flex gap-2">
-              <Button size="sm" variant="outline" onClick={apply} disabled={!script}>
-                <Check className="h-3.5 w-3.5 mr-1" /> Aplică
-              </Button>
-              <Button size="sm" onClick={async () => {
-                const v = validateScript(script)
-                if (!v.ok) { toast.error(v.err); return }
-                await rocas.scenePut(project.id, { script: v.o, artifact_id: targetArtifact?.id || null })
-                toast('Scenă salvată per proiect (reload → revine)')
-              }} disabled={!script}>
-                <Save className="h-3.5 w-3.5 mr-1" /> Salvează scena
-              </Button>
-            </div>
+            <span className="text-sm font-medium">Operații parametrice (motor trimesh)</span>
+            <form onSubmit={genScript}><Button size="sm" variant="outline" type="submit" disabled={busy}>
+              <Sparkles className="h-3.5 w-3.5 mr-1" /> Copilot script
+            </Button></form>
           </div>
-          <Textarea rows={10} value={script} onChange={(e) => setScript(e.target.value)}
-            placeholder='{"name":"Script SolidCraft","steps":[{"tool":"import_mesh","params":{"format":"stl"}}],"notes":"…"}'
-            className="font-mono text-xs" />
-        </div>
-
-        <div className="rounded-lg border bg-white p-4">
-          <div className="mb-2 text-sm font-medium">Timeline aplicat</div>
-          {applied.length === 0 && <p className="text-xs text-slate-500">Niciun script aplicat încă.</p>}
-          <div className="space-y-2">
-            {applied.map((a, i) => (
+          <div className="flex flex-wrap gap-1.5">
+            {OP_DEFS.map((d) => (
+              <button key={d.tool} onClick={() => addOp(d)} type="button"
+                className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50">
+                <Plus className="h-3 w-3" /> {d.label}
+              </button>
+            ))}
+          </div>
+          <div className="mt-3 space-y-2">
+            {ops.length === 0 && <p className="text-xs text-slate-500">Nicio operație adăugată.</p>}
+            {ops.map((o, i) => (
               <div key={i} className="rounded-md border border-slate-100 bg-slate-50 p-2.5 text-xs">
-                <div className="font-medium text-slate-700">{i + 1}. {a.name} <span className="text-slate-400">{a.at}</span></div>
-                <div className="mt-1 font-mono text-slate-500">
-                  {a.steps.map((s, j) => `${j + 1}. ${s.tool}`).join(' · ')}
+                <div className="flex items-center justify-between">
+                  <span className="font-medium text-slate-700">{i + 1}. {o.tool}</span>
+                  <button className="text-slate-400 hover:text-red-600" onClick={() => setOps((o) => o.filter((_, j) => j !== i))} aria-label="Elimină operația">✕</button>
                 </div>
+                {o.tool === 'transform' && (
+                  <div className="mt-1.5 flex flex-wrap gap-1.5 items-center">
+                    <Label className="text-[10px] text-slate-500">scală</Label>
+                    <Input className="h-7 w-16 text-xs" type="number" step="0.1" value={o.params.scale}
+                      onChange={(e) => setOps((all) => all.map((op, j) => j === i ? { ...op, params: { ...op.params, scale: Number(e.target.value) } } : op))} />
+                    <Label className="text-[10px] text-slate-500">rotZ°</Label>
+                    <Input className="h-7 w-16 text-xs" type="number" value={o.params.rotate_z_deg}
+                      onChange={(e) => setOps((all) => all.map((op, j) => j === i ? { ...op, params: { ...op.params, rotate_z_deg: Number(e.target.value) } } : op))} />
+                  </div>
+                )}
+                {o.tool === 'mirror' && (
+                  <div className="mt-1.5 flex gap-1.5">
+                    {['x', 'y', 'z'].map((ax) => (
+                      <button key={ax} onClick={() => setOps((all) => all.map((op, j) => j === i ? { ...op, params: { axis: ax } } : op))}
+                        className={`rounded px-2 py-1 text-xs ${o.params.axis === ax ? 'bg-cyan-50 text-cyan-900 border border-cyan-700' : 'border border-slate-200'}`}>{ax}</button>
+                    ))}
+                  </div>
+                )}
+                {o.tool === 'decimate' && (
+                  <div className="mt-1.5 flex items-center gap-1.5">
+                    <Label className="text-[10px] text-slate-500">racie</Label>
+                    <Input className="h-7 w-16 text-xs" type="number" step="0.05" min="0.05" max="0.9" value={o.params.ratio}
+                      onChange={(e) => setOps((all) => all.map((op, j) => j === i ? { ...op, params: { ...op.params, ratio: Number(e.target.value) } } : op))} />
+                  </div>
+                )}
               </div>
             ))}
           </div>
-          {targetArtifact && (
-            <a href={targetArtifact.download_url} onClick={async (ev) => {
-              ev.preventDefault()
-              const res = await fetch(targetArtifact.download_url, { headers: { Authorization: `Bearer ${token}` } })
-              const blob = await res.blob()
-              const el = document.createElement('a')
-              el.href = URL.createObjectURL(blob); el.download = targetArtifact.name; el.click()
-              URL.revokeObjectURL(el.href)
-            }} className="mt-3 inline-flex items-center gap-1.5 text-xs text-cyan-800 underline">
-              <Download className="h-3.5 w-3.5" /> Descarcă „{targetArtifact.name}”
-            </a>
+          <Button onClick={apply} disabled={busy} className="mt-3 bg-[#0A1A3C] hover:bg-[#12306B]">
+            <Check className="h-4 w-4 mr-1.5" /> Aplică pe scanare
+          </Button>
+          {report.length > 0 && (
+            <div className="mt-3 rounded-md bg-slate-50 border p-3 text-xs font-mono text-slate-600 space-y-1">
+              {report.map((r, i) => <div key={i}>{i + 1}. {r.tool}: {r.ok ? (r.note || (r.volume !== undefined ? `vol ${r.volume} · ${r.watertight ? 'impermeabil' : 'deschis'}` : 'ok')) : (r.note || 'eșuat')}</div>)}
+            </div>
           )}
         </div>
+
+        {/* setări sincronizate */}
+        <div className="rounded-lg border bg-white p-4">
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <Settings2 className="h-4 w-4 text-cyan-700" /> Setări sincronizate
+            {canAdmin && <BadgeSinc />}
+          </div>
+          {settings ? (
+            <div className="mt-2 space-y-2 text-xs">
+              <div className="flex items-center gap-1.5">
+                <Label className="w-28 text-slate-500">motor</Label>
+                <Input className="h-8 text-xs" value={settings.engine_url || ''}
+                  onChange={(e) => setSettings({ ...settings, engine_url: e.target.value })} disabled={!canAdmin} />
+              </div>
+              <div className="flex items-center gap-1.5 items-center flex-wrap">
+                <Label className="w-28 text-slate-500">export</Label>
+                {exportTargets.map((t) => <span key={t} className="rounded bg-slate-100 px-1.5 py-0.5">{t}</span>)}
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Label className="w-28 text-slate-500">model folosit</Label>
+                <span className="font-medium text-cyan-900">{project.llm_model || 'demo local'}</span>
+                <span className="text-slate-400"> (mod {project.llm_mode})</span>
+              </div>
+              {canAdmin && (
+                <Button size="sm" variant="outline" onClick={saveSettings}>
+                  <Save className="h-3.5 w-3.5 mr-1" /> Salvează setările
+                </Button>
+              )}
+            </div>
+          ) : <p className="mt-2 text-xs text-slate-500">Setările SolidCraft sunt vizibile doar pentru administrator.</p>}
+        </div>
+      </div>
+
+      {/* export */}
+      <div className="rounded-lg border bg-white p-4 self-start">
+        <div className="mb-3 flex items-center gap-2 text-sm font-medium">
+          <Download className="h-4 w-4 text-cyan-700" /> Export de la scanarea selectată
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {(exportTargets.includes('step') ? ['step'] : []).concat(['stl', 'obj', 'glb', 'ply'].filter((f) => exportTargets.includes(f))).map((fmt) => (
+            <Button key={fmt} size="sm" variant={fmt === 'step' ? 'default' : 'outline'}
+              disabled={!target || exporting !== ''}
+              className={fmt === 'step' ? 'bg-[#0A1A3C] hover:bg-[#12306B]' : ''}
+              onClick={() => doExport(fmt)}>
+              <Download className="h-3.5 w-3.5 mr-1" /> {fmt.toUpperCase()}
+            </Button>
+          ))}
+        </div>
+        {target && (
+          <p className="mt-3 text-xs text-slate-500">
+            Sursa: <span className="font-medium">{target.name}</span> · STEP-ul e model facet B-REP
+            AP214 real (ISO-10303-21), deschizabil în Fusion 360 / Blender / FreeCAD.
+          </p>
+        )}
+        {!target && <p className="mt-3 text-xs text-slate-500">Selectează scanarea pentru export.</p>}
       </div>
     </div>
   )
+}
+
+function BadgeSinc() {
+  return <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium uppercase text-emerald-700">sincronizat cu backend</span>
 }

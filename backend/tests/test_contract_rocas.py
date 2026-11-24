@@ -197,3 +197,44 @@ def test_scene_save_load(client):
     assert r.status_code == 200 and r.json()["saved"] is True
     r = client.get(f"/api/rocas/projects/{pid}/scene", headers=heads)
     assert r.status_code == 200 and r.json()["scene"]["script"]["name"] == "Script SolidCraft"
+
+def test_solidcraft_apply_and_export(client):
+    import hashlib, struct
+    heads = _auth(client, "sc@rocasdemo.dev")
+    pid = _project(client, heads, "P solid")
+    # STL cub valid (12 tri)
+    V = [(0,0,0),(1,0,0),(1,1,0),(0,1,0),(0,0,1),(1,0,1),(1,1,1),(0,1,1)]
+    QUADS = [(1,2,6,5),(0,4,7,3),(3,7,6,2),(0,1,5,4),(4,5,6,7),(0,3,2,1)]
+    payload = b'cub'.ljust(80, b'\x00') + struct.pack('<I', 12)
+    for q in QUADS:
+        a,b2,c,d = (V[i] for i in q)
+        for t in ((a,b2,c),(a,c,d)):
+            payload += struct.pack('<12f', 0,0,1, *t[0], *t[1], *t[2]) + struct.pack('<H', 0)
+    r = client.post(f"/api/rocas/upload/{pid}/init",
+                    json={"filename": "cub.stl", "size_bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()},
+                    headers=heads)
+    assert r.status_code == 201
+    up = r.json()
+    client.put(f"/api/rocas/upload/{up['id']}/chunks/0", content=payload,
+               headers={**heads, "Content-Type": "application/octet-stream"})
+    fin = client.post(f"/api/rocas/upload/{up['id']}/finalize", headers=heads)
+    art_id = fin.json()["artifact"]["id"]
+    # apply ops
+    r = client.post(f"/api/rocas/projects/{pid}/solidcraft/apply", json={
+        "artifact_id": art_id,
+        "ops": [{"tool": "transform", "params": {"scale": 2.0}}, {"tool": "measure"}],
+        "name": "cub_mare",
+    }, headers=heads)
+    assert r.status_code == 200, r.text
+    rep = r.json()
+    assert rep["artifact"]["name"] == "cub_mare.stl"
+    measure = next(x for x in rep["report"] if x["tool"] == "measure")
+    assert abs(measure["volume"] - 8.0) < 0.3  # cub 1×1×1, scalare ×2 → volum ×8 = 8.0
+    # export STEP real
+    r = client.post(f"/api/rocas/projects/{pid}/solidcraft/export",
+                    json={"artifact_id": rep["artifact"]["id"], "format": "step"}, headers=heads)
+    assert r.status_code == 200
+    text = r.content.decode('utf-8', 'ignore')
+    assert text.startswith("ISO-10303-21;")
+    assert "MANIFOLD_SOLID_BREP" in text
+    assert text.rstrip().endswith("END-ISO-10303-21;")

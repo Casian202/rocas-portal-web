@@ -49,6 +49,7 @@ def start_api():
         [PY_EXE, "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8110"],
         cwd=APP_DIR, env=env, stdout=open("/data/dev/rocas-api-aa.log", "ab"),
         stderr=subprocess.STDOUT, start_new_session=True,
+        preexec_fn=lambda: os.umask(0),  # fișierele origin pot fi scrise și din alte containere
     )
     say("uvicorn pornit")
     for _ in range(20):
