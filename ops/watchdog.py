@@ -1,71 +1,71 @@
 #!/usr/bin/env python3
-"""Watchdog infra RoCasScan Web Portal — ține livi uvicorn :8110 + cloudflared tunnel rocas-portal.
-Logare: /tmp/rocas-stack.log. Rulare: setsid nohup python3 ops/watchdog.py &
+"""Watchdog RoCasScan portal — RULEAZĂ ÎN CONTAINERUL aris-agents (scăpat de reaprul
+de procese al tool-server-ului din open-terminal, care SIGKILLa originul ~45s).
+Menține originul uvicorn :8110 (health-check + restart). Tunelul public e gestionat
+de containerul hr-tunnel (restart policy Docker pe hostul 228).
+Log: /data/dev/rocas-stack.log (≈ /home/user/rocas-stack.log în volumul open-terminal).
+Rulare: docker exec -d aris-agents python3 /data/dev/site-rocas-portal/ops/watchdog.py
 """
 import subprocess, time, urllib.request, os
 
-APP_DIR = "/home/user/site-rocas-portal/backend"
-VENV_UVICORN = f"{APP_DIR}/.venv/bin/uvicorn"
-CF_BIN = "/home/user/bin/cloudflared"
-LOG = open("/tmp/rocas-stack.log", "a", buffering=1)
+APP_DIR = "/data/dev/site-rocas-portal/backend"
+PY_EXE = f"{APP_DIR}/.venv/bin/python"
+LOG_PATH = "/data/dev/rocas-stack.log"
 
 def ts():
     return time.strftime("%Y-%m-%d %H:%M:%S")
 
 def say(msg):
-    LOG.write(f"[{ts()}] {msg}\n")
+    with open(LOG_PATH, "a", buffering=1) as f:
+        f.write(f"[{ts()}] {msg}\n")
 
 def api_ok():
     try:
-        with urllib.request.urlopen("http://127.0.0.1:8110/health", timeout=4) as r:
-            return r.status == 200
+        with urllib.request.urlopen("http://127.0.0.1:8110/health", timeout=5) as r:
+            return r.status == 200 and b"RoCasScan" in r.read()
     except Exception:
         return False
 
-def proc_running(needle):
-    out = subprocess.run(["grep", "-c", needle, "/proc/net/tcp"], capture_output=True)
-    return False  # verificăm simplu prin ps la necesar
+def uvicorn_pids():
+    """Detectare proces uvicorn (fără ps: /proc)."""
+    pids = []
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit():
+            continue
+        try:
+            with open(f"/proc/{pid}/cmdline", "rb") as f:
+                cmd = f.read().decode("utf-8", "ignore")
+        except Exception:
+            continue
+        if "uvicorn" in cmd and "main:app" in cmd:
+            pids.append(pid)
+    return pids
 
 def start_api():
     subprocess.Popen(
-        [VENV_UVICORN, "main:app", "--host", "0.0.0.0", "--port", "8110"],
-        cwd=APP_DIR, stdout=open("/tmp/rocas-api.log", "ab"),
+        [PY_EXE, "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8110"],
+        cwd=APP_DIR, stdout=open("/data/dev/rocas-api-aa.log", "ab"),
         stderr=subprocess.STDOUT, start_new_session=True,
     )
     say("uvicorn pornit")
+    for _ in range(20):
+        time.sleep(1)
+        if api_ok():
+            break
+    say(f"health dupǎ pornire: {'OK' if api_ok() else 'FAIL (încă încălzire)'}")
 
-def start_cf():
-    subprocess.Popen(
-        [CF_BIN, "tunnel", "--config", "/home/user/.cloudflared/config-rocas.yml", "run", "rocas-portal"],
-        stdout=open("/tmp/cloudflared-rocas.log", "ab"), stderr=subprocess.STDOUT,
-        start_new_session=True,
-    )
-    say("cloudflared pornit")
-
-def cf_running():
-    return not subprocess.run(["pgrep", "-x", "cloudflared"], capture_output=True).stdout.strip() == b""
-
-def uvicorn_running():
-    return not subprocess.run(["pgrep", "-f", ".venv/bin/uvicorn main:app"], capture_output=True).stdout.strip() == b""
-
-say("watchdog pornit")
+say("watchdog pornit (în aris-agents)")
 while True:
     try:
-        if not (uvicorn_running() and api_ok()):
-            # dacă procesul e dar health fails → restart curat
-            if uvicorn_running():
-                subprocess.run(["pkill", "-f", ".venv/bin/uvicorn main:app"], capture_output=True)
-                time.sleep(2)
-                say("uvicorn fără health → restart")
-            if not api_ok():
-                start_api()
-                for _ in range(15):
-                    time.sleep(2)
-                    if api_ok():
-                        break
-                say(f"api {'OK' if api_ok() else 'NU RĂSPUNDE după restart'}")
-        if not cf_running():
-            start_cf()
+        if not api_ok():
+            say("health lipsa → restart origin")
+            for pid in uvicorn_pids():  # curățenie: procese zombie parțiale
+                try:
+                    os.kill(int(pid), 15)
+                except Exception:
+                    pass
+            time.sleep(2)
+            start_api()
     except Exception as e:
         say(f"err: {e}")
-    time.sleep(45)
+    time.sleep(30)
