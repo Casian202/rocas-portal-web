@@ -7,7 +7,7 @@ import uuid
 from pathlib import Path
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -188,6 +188,47 @@ async def apply_ops(project_id: str, body: OpsIn, user: User = Depends(get_curre
                           "download_url": f"/api/rocas/artifacts/{artifact.id}/download"},
             "report": report,
             "sincronizat": True}
+
+
+@router.post("/{project_id}/solidcraft/import")
+async def engine_import(request: Request, project_id: str,
+                        name: str = "solidcraft_model",
+                        user: User = Depends(get_current_user),
+                        db: AsyncSession = Depends(get_db)):
+    """Import geometrie din motorul SolidCraft (corp STL ca octet-stream).
+    Același backend, același JWT: artefact nou kind=mesh în proiect."""
+    import hashlib as _hashlib
+    project = await _own_project(db, project_id, user)
+    body = await request.body()
+    if len(body) < 84:
+        raise HTTPException(status_code=400, detail="STL invalid (sub dimensiunea minimă)")
+    if len(body) > 20 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Fișier peste 20 MB")
+    # validare: numărul de tri unghiuri declarat = consistent cu dimensiunea
+    import struct as _struct
+    try:
+        tri_count = _struct.unpack('<I', body[80:84])[0]
+        if len(body) < 84 + tri_count * 50:
+            raise ValueError('inconsistent')
+    except Exception:
+        raise HTTPException(status_code=400, detail="STL binar invalid")
+    ext_dir = f"engine/{uuid.uuid4().hex[:10]}"
+    out = Path(settings.STORAGE_DIR) / ext_dir / f"{name}.stl"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(body)
+    digest = _hashlib.sha256(body).hexdigest()
+    artifact = Artifact(project_id=project.id, kind="mesh",
+                        name=f"{name}.stl".replace(' ', '_'),
+                        format="stl", size_bytes=len(body), sha256=digest,
+                        path=ext_dir + f"/{name}.stl")
+    db.add(artifact)
+    await db.commit()
+    await db.refresh(artifact)
+    return {"artifact": {"id": artifact.id, "name": artifact.name, "kind": artifact.kind,
+                          "size_bytes": artifact.size_bytes, "format": artifact.format,
+                          "download_url": f"/api/rocas/artifacts/{artifact.id}/download",
+                          "download_bytes": (settings.STORAGE_DIR + artifact.path) if False else len(body)},
+            "saved": True}
 
 
 @router.post("/{project_id}/solidcraft/export")

@@ -3,7 +3,7 @@
 Contract cerințe: docs/CERINTE-ROCAS-PORTAL.md (R1..R9).
 """
 import logging
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from config import settings
 from database import init_db
@@ -47,12 +47,18 @@ app.include_router(solidcraft.router)
 from routers import settings_scaffold
 app.include_router(settings_scaffold.router)
 
+from pathlib import Path
 # Static: servește frontend/dist dacă există (un singur origin pentru LAN/demo)
 from pathlib import Path
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from fastapi import HTTPException as _HTTPException
 _dist = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+# Motor SolidCraft (aplicație web externă) — montat ÎNAINTE de catch-all SPA
+_engine_dist = Path(__file__).resolve().parent.parent.parent / "solidcraft-engine" / "dist"
+if (_engine_dist / "engine.js").is_file():
+    app.mount("/eng-swc", StaticFiles(directory=str(_engine_dist), html=True), name="solidcraft-engine-app")
+
 if (_dist / "index.html").is_file():
     app.mount("/assets", StaticFiles(directory=str(_dist / "assets")), name="spa-assets")
 
@@ -60,7 +66,14 @@ if (_dist / "index.html").is_file():
     async def spa_fallback(full_path: str):
         """SPA fallback: orice GET non-API primește index.html (rutele /rocas/...)."""
         if full_path.startswith("api/") or full_path == "api":
-            raise _HTTPException(status_code=404, detail="Endpoint inexistent")
+            raise HTTPException(status_code=404, detail="Endpoint inexistent")
+        # Motor SolidCraft: servește fișierele din dist-ul dedicat
+        if full_path.startswith(("eng-swc/", "sc-engine/")):
+            ef = _engine_dist / full_path[len("eng-swc/"):] if full_path.startswith("eng-swc/") else _engine_dist / full_path[len("sc-engine/"):].rstrip("/")
+            if ef.is_file():
+                ct = "application/javascript" if ef.suffix == ".js" else "text/html" if ef.suffix == ".html" else "application/octet-stream"
+                return FileResponse(ef, media_type=ct)
+            return FileResponse(_engine_dist / "index.html", media_type="text/html")
         f = _dist / full_path
         if full_path and f.is_file():
             return FileResponse(f)
