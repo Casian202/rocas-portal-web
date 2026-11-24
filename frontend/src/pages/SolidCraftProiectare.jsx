@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { ExternalLink, RefreshCw, Wrench } from 'lucide-react'
 import PortalLayout from '@/components/rocas/PortalLayout'
-import { rocas } from '@/api/rocas'
+import { rocas, rocasToken } from '@/api/rocas'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -12,6 +12,17 @@ const DEFAULT_ENGINE_URL = 'http://solidcraft-engine:7400'
    integrat cu portalul (proiect, artefact sursă, script). Pagina NU construiește
    SolidCraft — îl găzduiește; motorul e configurabil din Administrare. */
 export default function SolidCraftProiectare() {
+  const iframeRef = useRef(null)
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (iframeRef.current?.contentWindow) {
+        iframeRef.current.contentWindow.postMessage(
+          { sc_init: true, token: localStorage.getItem('rocas_token'), project_id: null }, '*'
+        )
+      }
+    }, 3000)
+    return () => clearTimeout(t)
+  }, [])
   const [engineUrl, setEngineUrl] = useState(DEFAULT_ENGINE_URL)
   const [urlInput, setUrlInput] = useState(DEFAULT_ENGINE_URL)
   const [isAdmin, setIsAdmin] = useState(false)
@@ -43,7 +54,7 @@ export default function SolidCraftProiectare() {
           </p>
         </div>
         <div className="hidden md:flex items-center gap-2">
-          <a href={engineUrl} target="_blank" rel="noreferrer" title="Deschide SolidCraft separat"
+          <a href="https://solidcraft.casianhome.org" target="_blank" rel="noreferrer" title="Motor SolidCraft public (login separat, același backend)"
             className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-white hover:bg-slate-50">
             <ExternalLink className="h-4 w-4 text-slate-500" />
           </a>
@@ -56,13 +67,8 @@ export default function SolidCraftProiectare() {
 
       {/* URL motor: editabil doar de admin (Administrare are același câmp) */}
       {isAdmin && (
-        <div className="mt-4 flex items-end gap-2">
-          <div className="flex-1">
-            <label className="text-xs font-medium text-slate-600">URL motor SolidCraft</label>
-            <Input value={urlInput} onChange={(e) => setUrlInput(e.target.value)} className="text-xs" />
-          </div>
-          <Button size="sm" variant="outline" onClick={saveUrl}>Aplică</Button>
-        </div>
+        {/* URL motor configurabil doar din Administrare (admin) */}
+
       )}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[280px_1fr]">
@@ -91,15 +97,10 @@ export default function SolidCraftProiectare() {
           </div>
         </div>
 
-        {/* dreapta: iframe motor SolidCraft (ecran plin) */}
-        <div className="relative overflow-hidden rounded-lg border bg-[#F6F8FC]" style={{ height: 'calc(100vh - 260px)', minHeight: 420 }}>
-          {/* Mixed-content safe: URL intern (ne-accesibil public) → placeholder din portal */}
-          <iframe key={iframeKey}
-            src={/^[a-z]+:\/\/[^/]*solidcraft-engine/.test(engineUrl) ? '/solidcraft-placeholder.html' : engineUrl}
-            title="SolidCraft Engine" className="absolute inset-0 h-full w-full bg-white" />
-          <div className="absolute left-3 top-3 rounded bg-black/60 px-2 py-1 text-[11px] text-slate-200">
-            motor: {engineUrl}
-          </div>
+        {/* dreapta: iframe motor SolidCraft (aplicație reală, same-origin, JWT partajat) */}
+        <div className="relative overflow-hidden rounded-lg border bg-[#F6F8FC]" style={{ height: 'calc(100vh - 210px)', minHeight: 520 }}>
+          <iframe src={`https://solidcraft.casianhome.org/index.html?v=${Date.now() % 100000}`} title="SolidCraft Engine"
+            className="absolute inset-0 h-full w-full" />
         </div>
       </div>
     </PortalLayout>

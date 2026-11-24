@@ -97,7 +97,7 @@ export const WebSocketProvider = ({ children }) => {
     // Do NOT use fallback 'no-token' - require actual authentication
     const accessToken = localStorage.getItem('admin_token');
     if (!accessToken) {
-      console.error('[WS] No valid authentication token, cannot establish WebSocket connection');
+      // [WS] Portal RoCas: WebSocket nu e folosit — sesiunea locală e suficientă (fără warning)
       setConnectionError('Authentication required');
       connectingRef.current = false;
       return;

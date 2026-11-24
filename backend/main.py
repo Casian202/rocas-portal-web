@@ -39,6 +39,8 @@ app.include_router(jobs.router)
 app.include_router(artifacts.router)
 app.include_router(devices.router)
 app.include_router(copilot.router)
+from routers import themes
+app.include_router(themes.router)
 app.include_router(llm_models.router)
 app.include_router(capture.router)
 app.include_router(admin.router)

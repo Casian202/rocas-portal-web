@@ -6,7 +6,7 @@ import { createPageUrl } from "@/utils";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useSiteSettings } from '@/lib/SiteSettingsContext';
-import { useAuth } from '@/lib/AuthContext';
+import { useAuthContext as useAuth } from '@/lib/AuthContext';
 import { useWebSocket } from '@/lib/WebSocketContext';
 import axios from 'axios';
 import { toast } from 'sonner';
