@@ -236,7 +236,7 @@ const FLOW = [
   { n: '01', t: 'Captură iOS nativă', d: '3 stagii pe iPhone cu LiDAR: identificare obiect (SAM2), ~150 scans multi-poziție cu ghidare pe ecran, ~200 poze upload chunked.', img: '/img/feature-capture.jpg' },
   { n: '02', t: 'Procesare GPU locală', d: 'Draftul așteaptă pe server; PC-ul Windows procesează COLMAP + OpenMVS, cu progres live aici, în portal.', img: '/img/feature-mesh.jpg' },
   { n: '03', t: 'Editor & CAD', d: 'Viewer curățare scan + SolidCraft parametric: sketch, extrude, sweep, loft — din rețetă validate, export STEP AP242.', img: '/img/feature-cad.jpg' },
-  { n: '04', t: 'Copilot & export', d: 'Copilot LLM local sau cloud (per proiect): scripturi JSON SolidCraft; STL/OBJ → print, STEP → Fusion 360 & Blender.' },
+  { n: '04', t: 'Copilot & export', d: 'Copilot LLM local sau cloud (per proiect): scripturi JSON SolidCraft; STL/OBJ → print, STEP → Fusion 360 & Blender.', img: '/img/feature-copilot.jpg' },
 ]
 
 const CAPS_IMG = [
