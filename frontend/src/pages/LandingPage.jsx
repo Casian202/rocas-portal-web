@@ -97,6 +97,7 @@ export default function LandingPage() {
             <a href="#flux" className="hover:text-white transition-colors">Flux</a>
             <a href="#capabilitati" className="hover:text-white transition-colors">Capabilități</a>
             <a href="#intrebari" className="hover:text-white transition-colors">Întrebări</a>
+            <Link to="/vitrina" className="hover:text-white transition-colors">Vitrină publică</Link>
           </nav>
           <Link to={portalTo}
             className="inline-flex items-center gap-1.5 rounded-md bg-cyan-500 px-3.5 py-2 text-sm font-medium text-[#06283D] hover:bg-cyan-400 transition-colors">

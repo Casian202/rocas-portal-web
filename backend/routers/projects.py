@@ -1,5 +1,6 @@
 """R2/D5: CRUD proiecte RoCas + toggle llm_mode per proiect."""
 from fastapi import APIRouter, Depends, HTTPException
+from datetime import datetime
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from database import get_db
@@ -46,7 +47,8 @@ async def list_projects(user: User = Depends(get_current_user), db: AsyncSession
 async def create_project(body: ProjectIn, user: User = Depends(get_current_user),
                          db: AsyncSession = Depends(get_db)):
     project = Project(owner_id=user.id, name=body.name,
-                      description=body.description, llm_mode=body.llm_mode)
+                      description=body.description, llm_mode=body.llm_mode,
+                      llm_model=body.llm_model)
     db.add(project)
     await db.commit()
     await db.refresh(project)
@@ -74,6 +76,14 @@ async def patch_project(project_id: str, body: ProjectPatch,
         project.description = body.description
     if body.llm_mode is not None:  # D5: toggle LLM per proiect
         project.llm_mode = body.llm_mode
+    if body.llm_model is not None:
+        project.llm_model = body.llm_model
+    if body.is_public is not None:  # vitrină publică
+        if body.is_public and not project.is_public:
+            project.published_date = datetime.utcnow()
+        project.is_public = body.is_public
+        if not body.is_public:
+            project.published_date = None
     db.add(project)
     await db.commit()
     await db.refresh(project)

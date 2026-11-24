@@ -14,7 +14,7 @@ from routers.jobs import start_demo_job  # worker R4
 
 router = APIRouter(prefix="/api/rocas/upload", tags=["rocas-upload"])
 
-_FORMATS = {".stl": "stl", ".obj": "obj", ".glb": "glb", ".ply": "ply"}
+_FORMATS = {".stl": "stl", ".obj": "obj", ".glb": "glb", ".ply": "ply", ".mp4": "mp4", ".webm": "webm"}
 
 
 async def _own_project(db: AsyncSession, project_id: str, user: User) -> Project:
@@ -77,7 +77,7 @@ async def init_upload(project_id: str, body: UploadInitIn,
         raise HTTPException(status_code=413, detail="Quota utilizator depășită")
     ext = Path(body.filename).suffix.lower()
     if ext not in _FORMATS:
-        raise HTTPException(status_code=415, detail="Format nesuportat (stl, obj, glb, ply)")
+        raise HTTPException(status_code=415, detail="Format nesuportat (stl, obj, glb, ply, mp4, webm)")
     n_chunks = max(1, (body.size_bytes + settings.UPLOAD_CHUNK_SIZE - 1) // settings.UPLOAD_CHUNK_SIZE)
     session = UploadSession(project_id=project_id, user_id=user.id,
                             filename=body.filename, size_bytes=body.size_bytes,

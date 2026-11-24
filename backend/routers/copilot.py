@@ -1,3 +1,4 @@
+import logging
 """R7/D5+ADR-6: copilot LLM per proiect, guardrails: schema „rețetă” validată jsonschema."""
 import json
 from fastapi import APIRouter, Depends, HTTPException
@@ -73,39 +74,74 @@ def _demo_recipe(prompt: str) -> Recipe:
                   notes="Script demo implicit: extrude parametric + măsurători + STEP AP242.")
 
 
-async def _llm_recipe(prompt: str):
-    """Apel OpenAI-compat doar dacă e configurat (D5: local sau cloud); altfel None → demo."""
-    if not settings.LLM_BASE_URL:
-        return None
+async def _llm_recipe(prompt: str, project=None):
+    """LLM real per proiect:
+    - llm_mode=local + llm_model → Ollama (OLLAMA_HOST, /api/chat; rulează modelul cerut).
+    - llm_mode=cloud → endpoint OpenAI-compat (ROCA_LLM_BASE_URL), model din proiect sau default.
+    Orice eșec → fallback onest la rețete demo (source='demo')."""
     try:
         import httpx
-        body = {
-            "model": settings.LLM_MODEL,
-            "messages": [
-                {"role": "system", "content":
-                    "Ești copilotul RoCasScan. Răspunzi DOAR cu JSON conform schemei: "
-                    "{\"name\": str, \"steps\": [{\"tool\": str, \"params\": {}}], \"notes\": str}. "
-                    "Tools = actions SolidCraft permise: add_sketch, add_extrude, add_revolve, add_sweep, add_loft, "
-                    "add_fillet, add_chamfer, import_mesh, mesh_body, mesh.convert, measure, "
-                    "export_step, export_stl, export_obj, export_3mf. Fără alte comenzi."},
-                {"role": "user", "content": prompt},
-            ],
-            "temperature": 0.2,
-        }
-        headers = {"Authorization": f"Bearer {settings.LLM_API_KEY}"} if settings.LLM_API_KEY else {}
-        async with httpx.AsyncClient(timeout=settings.LLM_TIMEOUT_SECONDS) as client:
-            r = await client.post(f"{settings.LLM_BASE_URL.rstrip('/')}/chat/completions",
-                                  json=body, headers=headers)
-            r.raise_for_status()
-            content = r.json()["choices"][0]["message"]["content"]
-            start, end = content.find("{"), content.rfind("}")
-            if start == -1 or end <= start:
-                return None
-            data = json.loads(content[start:end + 1])
-            import jsonschema
-            jsonschema.validate(data, RECIPE_JSONSCHEMA)
-            return data
-    except Exception:
+        if project is not None and project.llm_mode == "local" and project.llm_model:
+            if not settings.LLM_BASE_URL and ":" in project.llm_model:
+                # model dinregistrul Ollama local (inclusiv :cloud cu remote_host)
+                ollama_host = __import__("os").environ.get("OLLAMA_HOST", "http://172.20.0.1:11434")
+                body = {
+                    "model": project.llm_model,
+                    "messages": [
+                        {"role": "system", "content":
+                            "Ești copilotul RoCasScan. Răspunzi DOAR cu JSON conform schemei: "
+                            '{\"name\": str, \"steps\": [{\"tool\": str, \"params\": {}}], \"notes\": str}. '
+                            "Tools permise (SolidCraft): add_sketch, add_extrude, add_revolve, add_sweep, add_loft, "
+                            "add_fillet, add_chamfer, import_mesh, mesh_body, mesh.convert, measure, "
+                            "export_step, export_stl, export_obj, export_3mf."},
+                        {"role": "user", "content": prompt},
+                    ],
+                    "stream": False,
+                    "options": {"num_predict": 220, "temperature": 0.2},
+                }
+                async with httpx.AsyncClient(timeout=45) as client:
+                    r = await client.post(f"{ollama_host}/api/chat", json=body)
+                    r.raise_for_status()
+                    content = r.json()["message"]["content"]
+                    start, end = content.find("{"), content.rfind("}")
+                    if start == -1 or end <= start:
+                        return None
+                    data = __import__("json").loads(content[start:end + 1])
+                    import jsonschema
+                    jsonschema.validate(data, RECIPE_JSONSCHEMA)
+                    return data
+                # (nu se ajunge aici)
+        if settings.LLM_BASE_URL:
+            model = (project.llm_model if project is not None and project.llm_model
+                     and ":" not in (project.llm_model or "x") else None) or settings.LLM_MODEL
+            body = {
+                "model": model,
+                "messages": [
+                    {"role": "system", "content":
+                        "Ești copilotul RoCasScan. Răspunzi DOAR cu JSON conform schemei: "
+                        '{"name": str, "steps": [{"tool": str, "params": {}}], "notes": str}. '
+                        "Tools permise (SolidCraft): add_sketch, add_extrude, add_revolve, add_sweep, add_loft, "
+                        "add_fillet, add_chamfer, import_mesh, mesh_body, mesh.convert, measure, "
+                        "export_step, export_stl, export_obj, export_3mf."},
+                    {"role": "user", "content": prompt},
+                ],
+                "temperature": 0.2,
+            }
+            headers = {"Authorization": f"Bearer {settings.LLM_API_KEY}"} if settings.LLM_API_KEY else {}
+            async with httpx.AsyncClient(timeout=settings.LLM_TIMEOUT_SECONDS) as client:
+                r = await client.post(f"{settings.LLM_BASE_URL.rstrip('/')}/chat/completions",
+                                      json=body, headers=headers)
+                r.raise_for_status()
+                content = r.json()["choices"][0]["message"]["content"]
+                start, end = content.find("{"), content.rfind("}")
+                if start == -1 or end <= start:
+                    return None
+                data = __import__("json").loads(content[start:end + 1])
+                import jsonschema
+                jsonschema.validate(data, RECIPE_JSONSCHEMA)
+                return data
+    except Exception as e:
+        logging.getLogger("rocas-copilot").warning("LLM %s → fallback demo", e)
         return None  # fallback onest la rețete demo
 
 
@@ -119,7 +155,7 @@ async def copilot_chat(project_id: str, body: CopilotChatIn,
                             detail="Copilot dezactivat la nivel de proiect (llm_mode=off)")
     db.add(CopilotMessage(project_id=project.id, user_id=user.id, role="user",
                           content=body.prompt, meta={}))
-    llm = await _llm_recipe(body.prompt)
+    llm = await _llm_recipe(body.prompt, project=project)
     if llm is not None:
         recipe = Recipe.model_validate(llm)
         content = f"Script „{recipe.name}” cu {len(recipe.steps)} acțiuni (sursă: model configurat)."

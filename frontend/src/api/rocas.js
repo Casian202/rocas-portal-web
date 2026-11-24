@@ -32,6 +32,10 @@ async function req(method, path, { body, raw } = {}) {
   return data
 }
 
+export const vitrinaApi = {
+  list: async () => (await fetch('/api/rocas/public/vitrina')).json(),
+}
+
 export const rocas = {
   // R1 auth
   register: (p) => req('POST', '/auth/register', { body: p }),
@@ -71,6 +75,17 @@ export const rocas = {
   copilotChat: (projectId, p) => req('POST', `/projects/${projectId}/copilot/chat`, { body: p }),
   copilotHistory: (projectId) => req('GET', `/projects/${projectId}/copilot/history`),
 
+  // Model catalog (Ollama local + cloud)
+  models: () => req('GET', '/llm/models'),
+
+  // Scanare web (poze automate / video)
+  captureBatch: (projectId, p) => req('POST', `/capture/${projectId}/batch`, { body: p }),
+
+  // Admin
+  adminGet: (key) => req('GET', `/admin/settings/${key}`),
+  adminPut: (key, value) => req('PUT', `/admin/settings/${key}`, { body: value }),
+
+  // Vitrină publică (fără sesiune)
   // R8 dispozitive
   devices: () => req('GET', '/devices'),
   createDevice: (p) => req('POST', '/devices', { body: p }),

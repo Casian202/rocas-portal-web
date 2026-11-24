@@ -26,12 +26,15 @@ _worker_tasks: dict = {}
 
 
 async def start_demo_job(db: AsyncSession, project_id: str, upload_id=None,
-                         queue: str = "default") -> Job:
-    job = Job(project_id=project_id, upload_id=upload_id, kind="scan_demo", queue=queue,
+                         batch_id=None, queue: str = "default", name: str = "") -> Job:
+    job = Job(project_id=project_id, upload_id=upload_id, batch_id=batch_id,
+              kind="scan_demo", queue=queue,
               status="queued", stage="în coadă (demo simulat)")
     db.add(job)
     await db.commit()
     await db.refresh(job)
+    # Worker-in-app + worker standalone: standalone (worker.py) preia joburile din coadă;
+    # fallback local dacă workerul standalone nu e pornit.
     _spawn_job_worker(str(job.id))
     return job
 

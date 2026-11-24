@@ -50,10 +50,15 @@ class Settings(BaseSettings):
     # Registry device (ADR-3) — lease demo 2h (RoCasScan real: 24h)
     DEVICE_LEASE_HOURS: int = 2
 
+    # SolidCraft (nota v0.4) — motorul parametric, configurabil la admin
+    SOLIDCRAFT_URL: str = "http://solidcraft-engine:7400"
+    ADMIN_EMAIL: str = ""  # e-mail-ul contului administrator al portalului
+
     class Config:
         env_file = ".env"
         env_prefix = "ROCA_"
         case_sensitive = True
+        extra = "ignore"  # tolerăm variabile ROCA_* suplimentare (admin/ops, fără schemă)
 
 
 def validate_settings() -> Settings:

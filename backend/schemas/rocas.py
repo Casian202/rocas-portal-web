@@ -1,7 +1,7 @@
 """Scheme Pydantic RoCas portal (contract docs/CERINTE-ROCAS-PORTAL.md)."""
 from datetime import datetime
 from typing import Optional, List
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 class RegisterIn(BaseModel):
@@ -43,12 +43,15 @@ class ProjectIn(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     description: Optional[str] = None
     llm_mode: str = Field(default="off", pattern="^(off|local|cloud)$")
+    llm_model: Optional[str] = Field(default=None, max_length=160)
 
 
 class ProjectPatch(BaseModel):
     name: Optional[str] = Field(default=None, min_length=1, max_length=120)
     description: Optional[str] = None
     llm_mode: Optional[str] = Field(default=None, pattern="^(off|local|cloud)$")
+    llm_model: Optional[str] = Field(default=None, max_length=160)
+    is_public: Optional[bool] = None
 
 
 class ProjectOut(BaseModel):
@@ -56,7 +59,20 @@ class ProjectOut(BaseModel):
     name: str
     description: Optional[str] = None
     llm_mode: str
+    llm_model: Optional[str] = None
+    is_public: bool = False
     created_date: datetime
+
+    @field_validator('is_public', mode='before')
+    @classmethod
+    def _bool_or_false(cls, v):
+        if isinstance(v, memoryview):
+            v = bytes(v)
+        if v is None or v == b'\x00':
+            return False
+        if v == b'\x01':
+            return True
+        return bool(v) if not isinstance(v, (dict, list)) else False
     uploads_count: int = 0
     jobs_count: int = 0
     model_config = {"from_attributes": True}

@@ -44,6 +44,9 @@ class Project(Base):
     name: Mapped[str] = mapped_column(String, nullable=False)
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     llm_mode: Mapped[str] = mapped_column(String, default=LlmMode.off.value)  # D5
+    llm_model: Mapped[Optional[str]] = mapped_column(String, nullable=True)  # model ales (Ollama local sau cloud)
+    is_public: Mapped[bool] = mapped_column(Boolean, default=False)  # vitrină publică
+    published_date: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     created_date: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_date: Mapped[datetime] = mapped_column(
         DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
@@ -96,6 +99,7 @@ class Job(Base):
     stage_index: Mapped[int] = mapped_column(Integer, default=0)
     progress: Mapped[int] = mapped_column(Integer, default=0)
     cancel_requested: Mapped[bool] = mapped_column(Boolean, default=False)
+    batch_id: Mapped[Optional[str]] = mapped_column(String, nullable=True)  # scanare web (poze/video)
     error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     created_date: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     started_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
@@ -118,6 +122,7 @@ class Artifact(Base):
     sha256: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     path: Mapped[str] = mapped_column(String, nullable=False)  # relativ la STORAGE_DIR
     created_date: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    batch_id: Mapped[Optional[str]] = mapped_column(String, nullable=True)  # cadre dintr-o sesiune scanare web
 
 
 class CopilotMessage(Base):
@@ -142,3 +147,24 @@ class Device(Base):
     status: Mapped[str] = mapped_column(String, default="offline")
     last_seen: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     registered_date: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class CaptureBatch(Base):
+    """Scanare web: sesiune de cadre (poze automate din cameră sau frames extrase din video)."""
+    __tablename__ = "capture_batches"
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    project_id: Mapped[str] = mapped_column(String, ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str] = mapped_column(String, ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String, default="auto")   # auto | video
+    name: Mapped[str] = mapped_column(String, nullable=False)
+    frame_count: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String, default="saved")  # saved|processing|done|failed
+    created_date: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class AdminSetting(Base):
+    """Setări admin (SolidCraft etc.) — JSON per cheie."""
+    __tablename__ = "admin_settings"
+    key: Mapped[str] = mapped_column(String, primary_key=True)
+    value: Mapped[dict] = mapped_column(JSON, default=dict)
+    updated_date: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)

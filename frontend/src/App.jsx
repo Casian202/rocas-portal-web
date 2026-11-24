@@ -9,6 +9,7 @@ import LandingPage from './pages/LandingPage'
 import RocasLoginPage from './pages/RocasLoginPage'
 import RocasPortal from './pages/RocasPortal'
 import RocasProject from './pages/RocasProject'
+import VitrinaPublica from './pages/VitrinaPublica'
 
 export default function App() {
   return (
@@ -17,6 +18,8 @@ export default function App() {
       <Route path="/login" element={<RocasLoginPage />} />
       <Route path="/LoginPage" element={<RocasLoginPage />} />
       <Route path="/rocas" element={<RocasPortal />} />
+      <Route path="/rocas/administrare" element={<RocasPortal />} />
+      <Route path="/vitrina" element={<VitrinaPublica />} />
       <Route path="/rocas/dispozitive" element={<RocasPortal />} />
       <Route path="/rocas/proiect/:id" element={<RocasProject />} />
       <Route path="/dashboard" element={<Dashboard />} />

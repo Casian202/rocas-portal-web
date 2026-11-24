@@ -9,6 +9,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Progress } from '@/components/ui/progress'
 import PortalLayout from '@/components/rocas/PortalLayout'
 import DeviceRegistry from '@/components/rocas/DeviceRegistry'
+import AdminPanel from '@/components/rocas/AdminPanel'
+import ModelPicker from '@/components/rocas/ModelPicker'
 import { rocas, rocasToken } from '@/api/rocas'
 
 const fmtGB = (b) => `${(b / (1024 * 1024 * 1024)).toFixed(2)} GB`
@@ -23,10 +25,11 @@ export default function RocasPortal() {
   const nav = useNavigate()
   const location = useLocation()
   const isDevices = location.pathname === '/rocas/dispozitive'
+  const isAdmin = location.pathname === '/rocas/administrare'
   const [me, setMe] = useState(null)
   const [projects, setProjects] = useState(null)
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [form, setForm] = useState({ name: '', description: '', llm_mode: 'off' })
+  const [form, setForm] = useState({ name: '', description: '', llm_mode: 'off', llm_model: '' })
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(() => {
@@ -39,8 +42,8 @@ export default function RocasPortal() {
     if (!form.name.trim()) return
     setBusy(true)
     try {
-      await rocas.createProject(form)
-      setDialogOpen(false); setForm({ name: '', description: '', llm_mode: 'off' })
+      await rocas.createProject({ ...form, llm_model: form.llm_model || null })
+      setDialogOpen(false); setForm({ name: '', description: '', llm_mode: 'off', llm_model: '' })
       load()
     } finally { setBusy(false) }
   }
@@ -54,11 +57,11 @@ export default function RocasPortal() {
   const pct = me ? Math.min(100, Math.round((me.quota.used_bytes / (me.quota.limit_bytes || 1)) * 100)) : 0
 
   return (
-    <PortalLayout active={isDevices ? '/rocas/dispozitive' : '/rocas'}>
+    <PortalLayout active={isAdmin ? '/rocas/administrare' : (isDevices ? '/rocas/dispozitive' : '/rocas')}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">
-            {isDevices ? 'Dispozitive' : 'Proiectele mele'}
+            {isAdmin ? 'Administrare' : isDevices ? 'Dispozitive' : 'Proiectele mele'}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
             {isDevices
@@ -90,6 +93,11 @@ export default function RocasPortal() {
 
       {isDevices ? (
         <div className="mt-6 max-w-2xl"><DeviceRegistry /></div>
+      ) : isAdmin ? (
+        <div className="mt-6 max-w-3xl space-y-5">
+          <AdminPanel />
+          <DeviceRegistry />
+        </div>
       ) : (
         <>
           {/* Grila de proiecte */}
@@ -155,7 +163,11 @@ export default function RocasPortal() {
                 onChange={(e) => setForm({ ...form, description: e.target.value })} />
             </div>
             <div className="space-y-1.5">
-              <Label>Copilot LLM la creare</Label>
+              <Label>Model LLM (Ollama local sau cloud)</Label>
+              <ModelPicker value={form.llm_model} onChange={(m) => setForm({ ...form, llm_model: m })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label onClick={(e) => e.preventDefault()}>Copilot LLM la creare</Label>
               <div className="flex gap-2">
                 {['off', 'local', 'cloud'].map((m) => (
                   <button key={m} type="button" onClick={() => setForm({ ...form, llm_mode: m })}

@@ -7,11 +7,14 @@ import PortalLayout from '@/components/rocas/PortalLayout'
 import Uploader from '@/components/rocas/Uploader'
 import JobProgress from '@/components/rocas/JobProgress'
 import CopilotPanel from '@/components/rocas/CopilotPanel'
+import CapturePanel from '@/components/rocas/CapturePanel'
+import SolidCraftStudio from '@/components/rocas/SolidCraftStudio'
+import ModelPicker from '@/components/rocas/ModelPicker'
 import Viewer3D from '@/components/rocas/Viewer3D'
 import { rocas, rocasToken } from '@/api/rocas'
 import { toast } from 'sonner'
 
-const TABS = ['Capturi (draft)', 'Joburi', 'Artefacte', 'Copilot', 'Setări']
+const TABS = ['Capturi (draft)', 'Scanare', 'SolidCraft', 'Joburi', 'Artefacte', 'Copilot', 'Setări']
 const fmtMB = (b) => (b / (1024 * 1024)).toFixed(2)
 const fmtDate = (d) => new Date(d).toLocaleString('ro-RO', { dateStyle: 'medium', timeStyle: 'short' })
 const LLM_CHIP = {
@@ -128,6 +131,14 @@ export default function RocasProject() {
           </div>
         )}
 
+        {tab === 'Scanare' && (
+          <CapturePanel projectId={id} onDone={loadAll} />
+        )}
+
+        {tab === 'SolidCraft' && (
+          <SolidCraftStudio project={project} artifacts={artifacts} token={rocasToken()} />
+        )}
+
         {tab === 'Joburi' && (
           <div className="space-y-3">
             {jobs.length === 0 && <div className="text-sm text-slate-500">Niciun job încă.</div>}
@@ -193,6 +204,35 @@ export default function RocasProject() {
                 <Button variant="outline" onClick={async () => {
                   await rocas.patchProject(id, { name: project.name }); toast('Salvat')
                 }}>Salvează</Button>
+              </div>
+            </div>
+            <div className="border-t pt-4">
+              <div className="text-sm font-medium">Model LLM per proiect</div>
+              <div className="mt-1.5"><ModelPicker value={project.llm_model} onChange={async (m) => {
+                const upd = await rocas.patchProject(id, { llm_model: m })
+                setProject(upd)
+                toast(`Model setat: ${m || '—'}`)
+              }} /></div>
+              <p className="mt-2 text-xs text-slate-500">
+                Listă live din Ollama local (inclusiv modele :cloud) + modele cloud configurate la admin.
+                Copilotul și SolidCraft folosesc acest model.
+              </p>
+            </div>
+            <div className="border-t pt-4">
+              <div className="text-sm font-medium">Vitrină publică</div>
+              <div className="mt-1.5 flex items-center gap-2">
+                <button
+                  onClick={async () => {
+                    const upd = await rocas.patchProject(id, { is_public: !project.is_public })
+                    setProject(upd)
+                    toast(upd.is_public ? 'Proiect publicat în vitrina publică' : 'Proiect retras din vitrină')
+                  }}
+                  className={`rounded-md border px-3 py-1.5 text-xs ${project.is_public
+                    ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
+                    : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
+                  {project.is_public ? 'Publicat — retrage' : 'Publică'}
+                </button>
+                <Link to="/vitrina" className="text-xs text-cyan-800 underline">Vezi vitrina</Link>
               </div>
             </div>
             <div>

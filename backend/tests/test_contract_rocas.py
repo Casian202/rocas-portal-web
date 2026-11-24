@@ -145,3 +145,45 @@ def test_devices_registry(client):
     assert r.status_code == 200 and r.json()["status"] == "online"
     r = client.get("/api/rocas/devices", headers=heads)
     assert any(d["id"] == dev_id for d in r.json())
+
+def test_llm_models_endpoint(client):
+    heads = _auth(client, "models@rocasdemo.dev")
+    r = client.get("/api/rocas/llm/models", headers=heads)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert "local" in body and "cloud" in body
+
+def test_project_llm_model_roundtrip(client):
+    heads = _auth(client, "model@rocasdemo.dev")
+    r = client.post("/api/rocas/projects", json={
+        "name": "P model", "llm_mode": "local", "llm_model": "qwen2.5:7b"}, headers=heads)
+    assert r.status_code == 201, r.text
+    pid = r.json()["id"]
+    r = client.get(f"/api/rocas/projects/{pid}", headers=heads)
+    assert r.json().get("llm_model") == "qwen2.5:7b"
+    r = client.patch(f"/api/rocas/projects/{pid}", json={"llm_model": "gpt-4o-mini"}, headers=heads)
+    assert r.json().get("llm_model") == "gpt-4o-mini"
+
+def test_capture_batch_flow(client):
+    heads = _auth(client, "scaner@rocasdemo.dev")
+    pid = _project(client, heads, "P scanare")
+    frames = [f"frame{i}".encode().hex() for i in range(3)]
+    r = client.post(f"/api/rocas/capture/{pid}/batch", json={
+        "name": "Scanare UI", "kind": "auto", "frames_b64": frames}, headers=heads)
+    assert r.status_code == 201, r.text
+    body = r.json()
+    assert body["batch"]["frame_count"] == 3 and body["job"]["status"] in ("queued", "running")
+
+def test_admin_settings_authz(client):
+    heads = _auth(client, "admin@rocasdemo.dev")
+    r = client.get("/api/rocas/admin/settings/solidcraft", headers=heads)
+    assert r.status_code == 200, r.text
+    assert "engine_url" in r.json()["value"]
+
+def test_public_vitrina_gating(client):
+    heads = _auth(client, "vitrine@rocasdemo.dev")
+    pid = _project(client, heads, "P public")
+    before = [i["name"] for i in client.get("/api/rocas/public/vitrina").json()]
+    client.patch(f"/api/rocas/projects/{pid}", json={"is_public": True}, headers=heads)
+    after = [i["name"] for i in client.get("/api/rocas/public/vitrina").json()]
+    assert "P public" in after and "P public" not in before

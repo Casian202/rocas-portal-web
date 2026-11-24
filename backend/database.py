@@ -50,5 +50,20 @@ async def init_db() -> None:
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
         logger.info("init_db: tabele RoCas create/verificate")
+        # migrări ușoare (SQLite + PG): coloane noi la tabele existente
+        from sqlalchemy import text
+        alters = [
+            ('projects', 'llm_model', 'VARCHAR'),
+            ('projects', 'is_public', 'BOOLEAN'),
+            ('projects', 'published_date', 'DATETIME'),
+            ('artifacts', 'batch_id', 'VARCHAR'),
+            ('jobs', 'batch_id', 'VARCHAR'),
+        ]
+        for table, col, typ in alters:
+            try:
+                await conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {col} {typ}"))
+                logger.info("init_db: adăugat %s.%s", table, col)
+            except Exception:
+                pass  # coloana există deja
     except Exception as e:
         logger.warning("init_db: DB indisponibil la boot (%s) — continuă.", e)
