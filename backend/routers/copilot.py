@@ -41,31 +41,36 @@ async def _own_project(db: AsyncSession, project_id: str, user: User) -> Project
 
 
 def _demo_recipe(prompt: str) -> Recipe:
-    """Rețete locale demo — deterministe, etichetate source='demo'."""
+    """Rețete locale demo — scripturi JSON SolidCraft (decizie 4, nota v0.4),
+    deterministic, etichetat source='demo'. Tools = actions SolidCraft validate."""
     p = prompt.lower()
     if any(k in p for k in ["decim", "redus", "usor", "ușor", "light"]):
-        return Recipe(name="Optimizare mesh (decimare)",
-                      steps=[RecipeStep(tool="decimate", params={"ratio": 0.25}),
-                             RecipeStep(tool="smooth", params={"iterations": 5}),
-                             RecipeStep(tool="export", params={"format": "stp"})],
-                      notes="Rețetă demo: decimare 25% + netezire; export STEP pentru CAD.")
+        return Recipe(name="Script SolidCraft: mesh-optimizare + STEP",
+                      steps=[RecipeStep(tool="import_mesh", params={"format": "stl"}),
+                             RecipeStep(tool="mesh_body", params={"ref": "scan"}),
+                             RecipeStep(tool="measure", params={"volume": True, "area": True}),
+                             RecipeStep(tool="export_step", params={"target": "fusion360"})],
+                      notes="Script demo: mesh body + măsurători vol/arie; STEP AP242 pentru Fusion 360.")
     if any(k in p for k in ["curat", "clean", "water", "impermeab", "solid"]):
-        return Recipe(name="Curățare mesh (watertight)",
-                      steps=[RecipeStep(tool="remove_isolated", params={"min_components": 12}),
-                             RecipeStep(tool="fill_holes", params={"all": True}),
-                             RecipeStep(tool="make_watertight", params={}),
-                             RecipeStep(tool="export", params={"format": "stl"})],
-                      notes="Rețetă demo: eliminare componente mici + închidere găuri.")
+        return Recipe(name="Script SolidCraft: curățare + închidere",
+                      steps=[RecipeStep(tool="import_mesh", params={"format": "stl"}),
+                             RecipeStep(tool="mesh_body", params={"ref": "scan"}),
+                             RecipeStep(tool="mesh.convert", params={"only": "closed_section"}),
+                             RecipeStep(tool="export_stl", params={"binary": True})],
+                      notes="Script demo: componentele mici se elimină înainte de conversie (SolidCraft).")
     if any(k in p for k in ["uniform", "netez", "smooth", "estetic"]):
-        return Recipe(name="Netezire uniformă",
-                      steps=[RecipeStep(tool="smooth", params={"iterations": 10}),
-                             RecipeStep(tool="export", params={"format": "obj"})],
-                      notes="Rețetă demo: 10 iterații netezire Laplacian; OBJ cu UV.")
-    return Recipe(name="Reconstituire parametrică (implicit)",
-                  steps=[RecipeStep(tool="denoise", params={"strength": 0.5}),
-                         RecipeStep(tool="rebuild", params={"method": "poisson", "depth": 8}),
-                         RecipeStep(tool="export", params={"format": "stp"})],
-                  notes="Rețetă demo implicită: Poisson 8 + export STEP.")
+        return Recipe(name="Script SolidCraft: refacere parametrică",
+                      steps=[RecipeStep(tool="add_sketch", params={"plane": "XZ"}),
+                             RecipeStep(tool="add_extrude", params={"depth_mm": 20}),
+                             RecipeStep(tool="add_fillet", params={"radius_mm": 3}),
+                             RecipeStep(tool="export_step", params={"target": "blender"})],
+                      notes="Script demo: sketch parametric + extrude + fillet; STEP pentru Blender.")
+    return Recipe(name="Script SolidCraft (implicit)",
+                  steps=[RecipeStep(tool="add_sketch", params={"plane": "XY"}),
+                         RecipeStep(tool="add_extrude", params={"depth_mm": 10}),
+                         RecipeStep(tool="measure", params={"volume": True}),
+                         RecipeStep(tool="export_step", params={"target": "fusion360"})],
+                  notes="Script demo implicit: extrude parametric + măsurători + STEP AP242.")
 
 
 async def _llm_recipe(prompt: str):
@@ -80,8 +85,9 @@ async def _llm_recipe(prompt: str):
                 {"role": "system", "content":
                     "Ești copilotul RoCasScan. Răspunzi DOAR cu JSON conform schemei: "
                     "{\"name\": str, \"steps\": [{\"tool\": str, \"params\": {}}], \"notes\": str}. "
-                    "Tools permise: decimate, smooth, remove_isolated, fill_holes, make_watertight, "
-                    "denoise, rebuild, export. Fără tool-uri în afara listei."},
+                    "Tools = actions SolidCraft permise: add_sketch, add_extrude, add_revolve, add_sweep, add_loft, "
+                    "add_fillet, add_chamfer, import_mesh, mesh_body, mesh.convert, measure, "
+                    "export_step, export_stl, export_obj, export_3mf. Fără alte comenzi."},
                 {"role": "user", "content": prompt},
             ],
             "temperature": 0.2,
@@ -116,11 +122,11 @@ async def copilot_chat(project_id: str, body: CopilotChatIn,
     llm = await _llm_recipe(body.prompt)
     if llm is not None:
         recipe = Recipe.model_validate(llm)
-        content = f"Rețetă „{recipe.name}” cu {len(recipe.steps)} pași (sursă: model configurat)."
+        content = f"Script „{recipe.name}” cu {len(recipe.steps)} acțiuni (sursă: model configurat)."
         source = "llm"
     else:
         recipe = _demo_recipe(body.prompt)
-        content = f"Rețetă „{recipe.name}” cu {len(recipe.steps)} pași (demo local — fără LLM configurat)."
+        content = f"Script „{recipe.name}” cu {len(recipe.steps)} acțiuni (demo local — LLM neconfigurat)."
         source = "demo"
     msg = CopilotMessage(project_id=project.id, user_id=user.id, role="assistant",
                          content=content,
