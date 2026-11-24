@@ -6,6 +6,13 @@ cu cerințele **web** extrase din master plan-ul RoCasScan:
 cu resume, R4 joburi demo cu progres SSE, R5 quota, R6 artefacte+download, R7 copilot LLM
 per proiect, R8 dispozitive, R9 UI frumos non-slop + viewer 3D).
 
+## Public fix (Cloudflare Tunnel) — https://rocas.casianhome.org
+Tunel dedicat `rocas-portal` (ID `9b631ab8-9e6d-4987-9b06-19a8cabf7f7d`), adresa FIXĂ (nu se rotește ca serveo).
+Config: `~/.cloudflared/config-rocas.yml` (ingress: rocas.casianhome.org + rocas.casianhome.ro → localhost:8110).
+CNAME gestionat: `rocas.casianhome.org → 9b631ab8-....cfargotunnel.com` (zonă casianhome.org, cont Cloudflare din cert.pem).
+Restartare tunel: `export PATH=$PATH:/home/user/bin && setsid nohup cloudflared tunnel --config /home/user/.cloudflared/config-rocas.yml run rocas-portal < /dev/null > /tmp/cloudflared-rocas.log 2>&1 &`
+Notă: zona publică `rocas.casianhome.ro` ( NXDOMAIN momentan) este deja prezentă în ingress — activează-te cu `cloudflared tunnel route dns -f rocas-portal rocas.casianhome.ro` după ce zona .ro e legată la cont.
+
 ## Rulare locală
 ```bash
 # backend (SQLite demo)
