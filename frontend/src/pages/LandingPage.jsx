@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+/* RoCasScan landing — unslop: real images, geometric design, dark navy + cyan. */
+import React, { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Camera, Cpu, Layers, Boxes, ShieldCheck, Sparkles } from 'lucide-react'
-import { BrandMark } from '@/components/rocas/PortalLayout'
-import { rocasToken } from '@/api/rocas'
+import { ArrowRight, Camera, Cpu, Layers, Boxes, ShieldCheck, Sparkles, ChevronDown } from 'lucide-react'
 
 /* Reveal la scroll — IntersectionObserver, fără librării. */
 function Reveal({ children, delay = 0, className = '' }) {
@@ -26,6 +25,17 @@ function Reveal({ children, delay = 0, className = '' }) {
   )
 }
 
+/* Brand mark RoCasScan — cub izometric în wireframe (SVG inline, fără glow). */
+function BrandMark({ className = 'h-7 w-7' }) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+      <path d="M16 3 29 10.5v11L16 29 3 21.5v-11L16 3Z" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M16 3v13m0 0 13-4.5M16 16 3 11.5M16 16v13" stroke="currentColor" strokeWidth="1.2" opacity="0.7" />
+      <circle cx="16" cy="16" r="1.6" fill="currentColor" />
+    </svg>
+  )
+}
+
 /* Wireframe izometric static (SVG) — identitate tehnică, nu decorativă. */
 function WireMesh() {
   return (
@@ -44,46 +54,7 @@ function WireMesh() {
   )
 }
 
-const FLOW = [
-  { n: '01', t: 'Captură iOS nativă', d: '3 stagii pe iPhone cu LiDAR: identificare obiect (SAM2), ~150 scans multi-poziție cu ghidare pe ecran, ~200 poze upload chunked.' },
-  { n: '02', t: 'Procesare GPU locală', d: 'Draftul așteaptă pe server; PC-ul Windows procesează COLMAP + OpenMVS, cu progres live aici, în portal.' },
-  { n: '03', t: 'Editor & CAD', d: 'Viewer curățare scan + SolidCraft parametric: sketch, extrude, sweep, loft — din rețete validate, export STEP AP242.' },
-  { n: '04', t: 'Copilot & export', d: 'Copilot LLM local sau cloud (per proiect): scripturi JSON SolidCraft; STL/OBJ → print, STEP → Fusion 360 & Blender.' },
-]
-
-const CAPS = [
-  { icon: Camera, t: 'Captură iOS ghidată', d: 'Coaching overlay + acoperire live pe LiDAR; gratis pe propriul iPhone (Xcode, fără 99 USD/an).' },
-  { icon: Cpu, t: 'Pipeline GPU local', d: 'Cozi hi / default / bulk; benchmark propriu: 2–4,5 h pe 3060, 45–110 min pe 4090 la ~200 poze.' },
-  { icon: Layers, t: 'CAD parametric SolidCraft', d: 'Motor CAD open-source (Rust, MIT/Apache): timeline parametric, STEP AP242, asamblări, sheet metal.' },
-  { icon: Sparkles, t: 'Copilot LLM per proiect', d: 'Ollama local, Ollama Cloud sau orice endpoint OpenAI-compat — toggle strict per proiect, guardrails + allowlist.' },
-  { icon: ShieldCheck, t: 'Echipă privată & quota', d: 'Conturi 3–10 useri la lansare, quota pe utilizator, zero cloud implicit — decizi tu cu ce pleacă în cloud.' },
-  { icon: Boxes, t: 'Artefacte & export', d: 'Fiecare run → artefacte descărcabile SHA-256; STL print, OBJ cu UV, STEP pentru CAD round-trip.' },
-]
-
-const STATS = [
-  { v: '8 MB', l: 'chunk-uri cu reluare' },
-  { v: '~150', l: 'scans LiDAR multi-poziție' },
-  { v: '3', l: 'moduri copilot per proiect' },
-  { v: 'STEP', l: 'export AP242 spre Fusion 360' },
-]
-
-const FAQ = [
-  { q: 'Ce este RoCasScan, pe scurt?', a: 'Un ecosistem local-first de scanare 3D: aplicație iOS nativă pentru captură, aplicație Windows pentru procesarea pe GPU-ul tău, CAD parametric SolidCraft și, aici, portalul web pentru proiecte, draft, procesare, viewer și descărcare.' },
-  { q: 'Datele mele pleacă în cloud?', a: 'Nu, implicit nu. Procesarea (COLMAP, OpenMVS) rulează pe GPU-ul tău, iar preview-ul RealityKit Object Capture e gratuit și on-device. Copilotul LLM se activează per proiect: Ollama local, Ollama Cloud sau endpoint OpenAI-compat — tu alegi, portalul respectă toggle-ul.' },
-  { q: 'De ce nu se captează din browser?', a: 'Intenționat: captura LiDAR cere iOS nativ (ARKit). WebXR lipsește pe Safari iar getUserMedia nu expune adâncime — portalul web acoperă tot ce e după captură: proiecte, draft, procesare, viewer 3D și descărcare.' },
-]
-
 export default function LandingPage() {
-  // Persistență sesiune: dacă există deja autentificare (token), butoanele duc direct în portal.
-  const [logged, setLogged] = useState(() => Boolean(rocasToken()))
-  useEffect(() => {
-    if (!rocasToken()) { setLogged(false); return }
-    // validăm tokenul la server (demo: JWT 12h) — invalid → revenim la LoginPage la click
-    import('@/api/rocas').then((m) => {
-      m.rocas.me().then(() => setLogged(true)).catch(() => setLogged(false))
-    })
-  }, [])
-  const portalTo = logged ? '/rocas' : '/LoginPage'
   return (
     <div className="bg-white text-slate-900">
       {/* Nav */}
@@ -96,19 +67,18 @@ export default function LandingPage() {
           <nav className="hidden md:flex items-center gap-7 text-sm text-slate-300">
             <a href="#flux" className="hover:text-white transition-colors">Flux</a>
             <a href="#capabilitati" className="hover:text-white transition-colors">Capabilități</a>
-            <a href="#intrebari" className="hover:text-white transition-colors">Întrebări</a>
             <Link to="/vitrina" className="hover:text-white transition-colors">Vitrină publică</Link>
           </nav>
-          <Link to={portalTo}
+          <Link to="/LoginPage"
             className="inline-flex items-center gap-1.5 rounded-md bg-cyan-500 px-3.5 py-2 text-sm font-medium text-[#06283D] hover:bg-cyan-400 transition-colors">
-            {logged ? 'Portal' : 'Intră în portal'} <ArrowRight className="h-4 w-4" />
+            Intră în portal <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </header>
 
-      {/* Hero */}
+      {/* Hero cu imagine generată */}
       <section className="bg-[#0A1A3C] text-slate-100">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 md:px-8 py-20 md:grid-cols-[1.15fr_0.85fr] md:items-center">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 md:px-8 py-16 md:grid-cols-[1.15fr_0.85fr] md:items-center">
           <Reveal>
             <div className="text-[11px] font-medium uppercase tracking-[0.2em] text-cyan-300/90">
               portal web · scanare 3D fotogrametrică
@@ -124,9 +94,9 @@ export default function LandingPage() {
               draft, procesare, viewer 3D și export — datele stau pe serverul tău.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link to={portalTo}
+              <Link to="/LoginPage"
                 className="inline-flex items-center gap-2 rounded-md bg-cyan-500 px-5 py-2.5 text-sm font-medium text-[#06283D] hover:bg-cyan-400 transition-colors">
-                {logged ? "Deschide portalul" : "Începe un proiect"} <ArrowRight className="h-4 w-4" />
+                Începe un proiect <ArrowRight className="h-4 w-4" />
               </Link>
               <a href="#flux"
                 className="inline-flex items-center gap-2 rounded-md border border-white/20 px-5 py-2.5 text-sm text-slate-200 hover:bg-white/5 transition-colors">
@@ -135,22 +105,29 @@ export default function LandingPage() {
             </div>
           </Reveal>
           <Reveal delay={120}>
-            <div className="rounded-xl border border-white/10 bg-[#0C2148] p-6">
-              <WireMesh />
-              <div className="mt-2 grid grid-cols-3 gap-3 border-t border-white/10 pt-4 text-center">
-                {[['Captură', 'iOS · desktop'], ['Procesare', 'GPU local'], ['Export', 'STL · OBJ · PLY']].map(([t, s]) => (
-                  <div key={t}>
-                    <div className="text-sm font-medium">{t}</div>
-                    <div className="text-[11px] text-slate-400">{s}</div>
-                  </div>
-                ))}
-              </div>
+            <img src="/img/hero-workstation.jpg" alt="Postație de scanare 3D cu GPU și turntable"
+              className="rounded-xl border border-white/10 shadow-2xl w-full object-cover"
+              style={{ aspectRatio: '12/5' }} />
+            <div className="mt-2 grid grid-cols-3 gap-3 text-center text-[11px] text-slate-400">
+              <div><span className="text-cyan-300 font-medium">iOS · desktop</span></div>
+              <div><span className="text-cyan-300 font-medium">GPU local</span></div>
+              <div><span className="text-cyan-300 font-medium">STL · OBJ · PLY</span></div>
             </div>
           </Reveal>
         </div>
       </section>
 
-      {/* Flux (bandă albă, ordine cronologică cu linie de proces) */}
+      {/* Workflow vizual (imagine generată) */}
+      <section className="border-y border-slate-200 bg-[#0C2148] py-4">
+        <div className="mx-auto max-w-6xl px-4 md:px-8">
+          <Reveal>
+            <img src="/img/hero-workflow.jpg" alt="Flux scanare 3D: captură → point cloud → mesh → CAD model"
+              className="w-full rounded-lg border border-white/10" />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Flux (4 pași cu imaginilie generate) */}
       <section id="flux" className="border-t border-slate-200 bg-white">
         <div className="mx-auto max-w-6xl px-4 md:px-8 py-16">
           <Reveal>
@@ -162,13 +139,16 @@ export default function LandingPage() {
           <div className="mt-10 grid gap-4 md:grid-cols-4">
             {FLOW.map((f, i) => (
               <Reveal key={f.n} delay={i * 80}>
-                <div className="h-full rounded-lg border border-slate-200 bg-white p-5">
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono text-xs text-cyan-700">{f.n}</span>
-                    <div className="h-px flex-1 bg-slate-200" />
+                <div className="h-full rounded-lg border border-slate-200 bg-white overflow-hidden">
+                  {f.img && <img src={f.img} alt={f.t} className="w-full h-28 object-cover" />}
+                  <div className={f.img ? 'p-5' : 'p-5 pt-6'}>
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-xs text-cyan-700">{f.n}</span>
+                      <div className="h-px flex-1 bg-slate-200" />
+                    </div>
+                    <div className="mt-3 font-medium">{f.t}</div>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{f.d}</p>
                   </div>
-                  <div className="mt-3 font-medium">{f.t}</div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{f.d}</p>
                 </div>
               </Reveal>
             ))}
@@ -176,38 +156,30 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Capabilități */}
+      {/* Capabilități cu imagini */}
       <section id="capabilitati" className="bg-[#F6F8FC] border-y border-slate-200">
         <div className="mx-auto max-w-6xl px-4 md:px-8 py-16">
           <Reveal>
             <h2 className="text-2xl font-semibold tracking-tight">Capabilitățile portalului</h2>
           </Reveal>
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
-            {CAPS.map((c, i) => (
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {CAPS_IMG.map((c, i) => (
               <Reveal key={c.t} delay={i * 60}>
-                <div className="h-full rounded-lg border border-slate-200 bg-white p-5">
-                  <c.icon className="h-5 w-5 text-cyan-700" />
-                  <div className="mt-3 font-medium">{c.t}</div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{c.d}</p>
+                <div className="h-full rounded-lg border border-slate-200 bg-white overflow-hidden hover:shadow-md transition-shadow">
+                  <img src={c.img} alt={c.t} className="w-full h-36 object-cover" />
+                  <div className="p-5">
+                    <c.icon className="h-5 w-5 text-cyan-700 mb-2" />
+                    <div className="font-medium">{c.t}</div>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{c.d}</p>
+                  </div>
                 </div>
               </Reveal>
             ))}
           </div>
-          {/* Bandă cifre */}
-          <Reveal delay={100}>
-            <div className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 md:grid-cols-4">
-              {STATS.map((s) => (
-                <div key={s.l} className="bg-white px-5 py-6 text-center">
-                  <div className="text-2xl font-semibold tracking-tight">{s.v}</div>
-                  <div className="mt-1 text-xs text-slate-500">{s.l}</div>
-                </div>
-              ))}
-            </div>
-          </Reveal>
         </div>
       </section>
 
-      {/* Întrebări */}
+      {/* Întrebări frecvente */}
       <section id="intrebari" className="bg-white">
         <div className="mx-auto max-w-3xl px-4 py-16 md:px-8">
           <Reveal>
@@ -239,9 +211,9 @@ export default function LandingPage() {
                   Creează contul, pornește un proiect și încarcă prima captură — în mai puțin de un minut.
                 </p>
               </div>
-              <Link to={portalTo}
+              <Link to="/LoginPage"
                 className="inline-flex shrink-0 items-center gap-2 rounded-md bg-cyan-500 px-6 py-3 text-sm font-medium text-[#06283D] hover:bg-cyan-400 transition-colors">
-                {logged ? 'Deschide portalul' : 'Intră în portal'} <ArrowRight className="h-4 w-4" />
+                Intră în portal <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </Reveal>
@@ -262,3 +234,25 @@ export default function LandingPage() {
     </div>
   )
 }
+
+const FLOW = [
+  { n: '01', t: 'Captură iOS nativă', d: '3 stagii pe iPhone cu LiDAR: identificare obiect (SAM2), ~150 scans multi-poziție cu ghidare pe ecran, ~200 poze upload chunked.', img: '/img/feature-capture.jpg' },
+  { n: '02', t: 'Procesare GPU locală', d: 'Draftul așteaptă pe server; PC-ul Windows procesează COLMAP + OpenMVS, cu progres live aici, în portal.', img: '/img/feature-mesh.jpg' },
+  { n: '03', t: 'Editor & CAD', d: 'Viewer curățare scan + SolidCraft parametric: sketch, extrude, sweep, loft — din rețetă validate, export STEP AP242.', img: '/img/feature-cad.jpg' },
+  { n: '04', t: 'Copilot & export', d: 'Copilot LLM local sau cloud (per proiect): scripturi JSON SolidCraft; STL/OBJ → print, STEP → Fusion 360 & Blender.' },
+]
+
+const CAPS_IMG = [
+  { icon: Camera, t: 'Captură iOS ghidată', d: 'Coaching overlay + acoperire live pe LiDAR; gratis pe propriul iPhone (Xcode, fără 99 USD/an).', img: '/img/feature-capture.jpg' },
+  { icon: Cpu, t: 'Pipeline GPU local', d: 'Cozi hi / default / bulk; benchmark propriu: 2–4,5 h pe 3060, 45–110 min pe 4090 la ~200 poze.', img: '/img/feature-mesh.jpg' },
+  { icon: Layers, t: 'CAD parametric SolidCraft', d: 'Motor CAD open-source (Rust, MIT/Apache): timeline parametric, STEP AP242, asamblări, sheet metal.', img: '/img/feature-cad.jpg' },
+  { icon: Sparkles, t: 'Copilot LLM per proiect', d: 'Ollama local, Ollama Cloud sau orice endpoint OpenAI-compat — toggle strict per proiect, guardrails + allowlist.', img: '/img/hero-workstation.jpg' },
+  { icon: ShieldCheck, t: 'Echipă privată & quota', d: 'Conturi 3–10 useri la lansare, quota pe utilizator, zero cloud implicit — decizi tu cu ce pleacă în cloud.', img: '/img/hero-workflow.jpg' },
+  { icon: Boxes, t: 'Artefacte & export', d: 'Fiecare run → artefacte descărcabile SHA-256; STL print, OBJ cu UV, STEP pentru CAD round-trip.', img: '/img/feature-cad.jpg' },
+]
+
+const FAQ = [
+  { q: 'Ce este RoCasScan, pe scurt?', a: 'Un ecosistem local-first de scanare 3D: aplicație iOS nativă pentru captură, aplicație Windows pentru procesarea pe GPU-ul tău, CAD parametric SolidCraft și, aici, portalul web pentru proiecte, draft, procesare, viewer și descărcare.' },
+  { q: 'Datele mele pleacă în cloud?', a: 'Nu, implicit nu. Procesarea (COLMAP, OpenMVS) rulează pe GPU-ul tău, iar preview-ul RealityKit Object Capture e gratuit și on-device. Copilotul LLM se activează per proiect: Ollama local, Ollama Cloud sau endpoint OpenAI-compat — tu alegi, portalul respectă toggle-ul.' },
+  { q: 'De ce nu se captează din browser?', a: 'Intenționat: captura LiDAR cere iOS nativ (ARKit). WebXR lipsește pe Safari iar getUserMedia nu expune adâncime — portalul web acoperă tot ce e după captură: proiecte, draft, procesare, viewer 3D și descărcare.' },
+]
