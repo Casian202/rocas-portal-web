@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { ArrowUpRight, FolderPlus, Loader2 } from 'lucide-react'
+import { ArrowUpRight, FolderPlus, Loader2, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -120,7 +120,7 @@ export default function RocasPortal() {
                   </Link>
                   <button onClick={() => del(p.id, p.name)} title="Șterge proiectul"
                     className="text-slate-300 hover:text-red-600 transition-colors" aria-label={`Șterge ${p.name}`}>
-                    ✕
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
                 <p className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm text-slate-500">

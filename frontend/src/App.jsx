@@ -10,6 +10,9 @@ import RocasLoginPage from './pages/RocasLoginPage'
 import RocasPortal from './pages/RocasPortal'
 import RocasProject from './pages/RocasProject'
 import VitrinaPublica from './pages/VitrinaPublica'
+import VitrinaGallery from './components/rocas/VitrinaGallery'
+import SolidCraftProiectare from './pages/SolidCraftProiectare'
+import PortalLayout from './components/rocas/PortalLayout'
 
 export default function App() {
   return (
@@ -21,6 +24,9 @@ export default function App() {
       <Route path="/rocas/administrare" element={<RocasPortal />} />
       <Route path="/vitrina" element={<VitrinaPublica />} />
       <Route path="/rocas/dispozitive" element={<RocasPortal />} />
+      <Route path="/rocas/administrare" element={<RocasPortal />} />
+      <Route path="/rocas/solidcraft" element={<SolidCraftProiectare />} />
+      <Route path="/rocas/vitrina" element={<PortalLayout active="/rocas/vitrina"><VitrinaGallery /></PortalLayout>} />
       <Route path="/rocas/proiect/:id" element={<RocasProject />} />
       <Route path="/dashboard" element={<Dashboard />} />
       <Route path="/app" element={<Layout />}>
