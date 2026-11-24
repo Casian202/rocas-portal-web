@@ -121,7 +121,7 @@ export default function SolidCraftStudio({ project, artifacts, token, onRefresh 
     toast('Setări salvate (sincronizate cu motorul portal)')
   }
 
-  const mesh = artifacts?.filter((a) => ['mesh', 'capture'].includes(a.kind)) || []
+  const mesh = (Array.isArray(artifacts) ? artifacts : []).filter((a) => ['mesh', 'capture'].includes(a.kind)) || []
   return (
     <div className="space-y-5 lg:grid lg:grid-cols-[1fr_1.15fr] lg:gap-5">
       <div className="space-y-4">

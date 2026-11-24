@@ -43,7 +43,7 @@ export default function RocasProject() {
       ])
       setUploads(ups)
       setJobs(jbs)
-      setArtifacts(arts.map((a) => ({ ...a, download_url: rocas.downloadUrl(a.id) })))
+      setArtifacts((Array.isArray(arts) ? arts : []).map((a) => ({ ...a, download_url: rocas.downloadUrl(a.id) })))
     } catch (e) {
       if (e.status === 404) { toast.error('Proiect inexistent'); nav('/rocas') }
       else toast.error(e.message)
@@ -156,7 +156,7 @@ export default function RocasProject() {
               {artifacts.length === 0 && (
                 <div className="text-sm text-slate-400">Nicio artefact încă. Finalizează un upload + job.</div>
               )}
-              {artifacts.map((a) => (
+              {(Array.isArray(artifacts) ? artifacts : []).map((a) => (
                 <div key={a.id} className={`flex items-center justify-between gap-3 rounded-lg border bg-slate-900/80 p-3.5 ${
                   selected?.id === a.id ? 'ring-1 ring-cyan-600' : ''}`}>
                   <button className="min-w-0 text-left" onClick={() => setSelected(a)}>
