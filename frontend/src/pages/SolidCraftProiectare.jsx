@@ -21,7 +21,7 @@ export default function SolidCraftProiectare() {
         style={{ height: 'calc(100vh - 210px)', minHeight: 500 }}>
         <iframe
           key="sc"
-          src="https://solidcraft.casianhome.org/index.html"
+          src={`/eng-swc/index.html?token=${localStorage.getItem("rocas_token") || ""}&project=${""}`}
           title="SolidCraft Engine"
           className="absolute inset-0 h-full w-full"
           ref={iframeRef}
