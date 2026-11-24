@@ -32,24 +32,24 @@ export default function DeviceRegistry() {
       </form>
       <div className="space-y-2">
         {devices.length === 0 && (
-          <div className="text-sm text-slate-500">Niciun dispozitiv înregistrat.</div>
+          <div className="text-sm text-slate-400">Niciun dispozitiv înregistrat.</div>
         )}
         {devices.map((d) => {
           const Icon = ICONS[d.platform] || Monitor
           return (
-            <div key={d.id} className="flex items-center justify-between gap-3 rounded-lg border bg-white p-3">
+            <div key={d.id} className="flex items-center justify-between gap-3 rounded-lg border bg-slate-900/80 p-3">
               <div className="flex items-center gap-3 min-w-0">
-                <Icon className="h-4 w-4 text-slate-500 shrink-0" />
+                <Icon className="h-4 w-4 text-slate-400 shrink-0" />
                 <div className="min-w-0">
                   <div className="text-sm font-medium truncate">{d.name}</div>
-                  <div className="text-xs text-slate-500">{d.platform === 'desktop' ? 'desktop · RoCasScan Desktop' : d.platform}
+                  <div className="text-xs text-slate-400">{d.platform === 'desktop' ? 'desktop · RoCasScan Desktop' : d.platform}
                     {d.last_seen ? ` · ${new Date(d.last_seen).toLocaleString('ro-RO')}` : ''}
                   </div>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <span className={`text-xs px-2 py-0.5 rounded-full ${
-                  d.status === 'online' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                  d.status === 'online' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-400'}`}>
                   {d.status}
                 </span>
                 <Button size="icon" variant="ghost" title="Heartbeat"

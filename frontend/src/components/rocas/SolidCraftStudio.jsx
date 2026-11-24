@@ -126,13 +126,13 @@ export default function SolidCraftStudio({ project, artifacts, token, onRefresh 
     <div className="space-y-5 lg:grid lg:grid-cols-[1fr_1.15fr] lg:gap-5">
       <div className="space-y-4">
         {/* sursă */}
-        <div className="rounded-lg border bg-white p-4">
+        <div className="rounded-lg border bg-slate-900/80 p-4">
           <div className="flex items-center gap-2 text-sm font-medium">
             <Wrench className="h-4 w-4 text-cyan-700" /> Import scanare din proiect
           </div>
           <div className="mt-2 space-y-1.5">
             <select value={target?.id || ''} onChange={(e) => setTarget(artifacts.find((a) => a.id === e.target.value))}
-              className="w-full rounded-md border border-slate-300 px-2 py-1.5 text-xs">
+              className="w-full rounded-md border border-slate-700 px-2 py-1.5 text-xs">
               <option value="">— alege scanarea —</option>
               {mesh.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.kind}, {(a.size_bytes / 1024).toFixed(0)} KB)</option>)}
             </select>
@@ -143,7 +143,7 @@ export default function SolidCraftStudio({ project, artifacts, token, onRefresh 
         </div>
 
         {/* ops + apply */}
-        <div className="rounded-lg border bg-white p-4">
+        <div className="rounded-lg border bg-slate-900/80 p-4">
           <div className="mb-2 flex items-center justify-between">
             <span className="text-sm font-medium">Operații parametrice (motor trimesh)</span>
             <form onSubmit={genScript}><Button size="sm" variant="outline" type="submit" disabled={busy}>
@@ -153,25 +153,25 @@ export default function SolidCraftStudio({ project, artifacts, token, onRefresh 
           <div className="flex flex-wrap gap-1.5">
             {OP_DEFS.map((d) => (
               <button key={d.tool} onClick={() => addOp(d)} type="button"
-                className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50">
+                className="inline-flex items-center gap-1 rounded-md border border-slate-800 px-2.5 py-1.5 text-xs text-slate-400 hover:bg-slate-50">
                 <Plus className="h-3 w-3" /> {d.label}
               </button>
             ))}
           </div>
           <div className="mt-3 space-y-2">
-            {ops.length === 0 && <p className="text-xs text-slate-500">Nicio operație adăugată.</p>}
+            {ops.length === 0 && <p className="text-xs text-slate-400">Nicio operație adăugată.</p>}
             {ops.map((o, i) => (
-              <div key={i} className="rounded-md border border-slate-100 bg-slate-50 p-2.5 text-xs">
+              <div key={i} className="rounded-md border border-slate-800 bg-slate-50 p-2.5 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-medium text-slate-700">{i + 1}. {o.tool}</span>
+                  <span className="font-medium text-slate-300">{i + 1}. {o.tool}</span>
                   <button className="text-slate-400 hover:text-red-600" onClick={() => setOps((o) => o.filter((_, j) => j !== i))} aria-label="Elimină operația">✕</button>
                 </div>
                 {o.tool === 'transform' && (
                   <div className="mt-1.5 flex flex-wrap gap-1.5 items-center">
-                    <Label className="text-[10px] text-slate-500">scală</Label>
+                    <Label className="text-[10px] text-slate-400">scală</Label>
                     <Input className="h-7 w-16 text-xs" type="number" step="0.1" value={o.params.scale}
                       onChange={(e) => setOps((all) => all.map((op, j) => j === i ? { ...op, params: { ...op.params, scale: Number(e.target.value) } } : op))} />
-                    <Label className="text-[10px] text-slate-500">rotZ°</Label>
+                    <Label className="text-[10px] text-slate-400">rotZ°</Label>
                     <Input className="h-7 w-16 text-xs" type="number" value={o.params.rotate_z_deg}
                       onChange={(e) => setOps((all) => all.map((op, j) => j === i ? { ...op, params: { ...op.params, rotate_z_deg: Number(e.target.value) } } : op))} />
                   </div>
@@ -180,13 +180,13 @@ export default function SolidCraftStudio({ project, artifacts, token, onRefresh 
                   <div className="mt-1.5 flex gap-1.5">
                     {['x', 'y', 'z'].map((ax) => (
                       <button key={ax} onClick={() => setOps((all) => all.map((op, j) => j === i ? { ...op, params: { axis: ax } } : op))}
-                        className={`rounded px-2 py-1 text-xs ${o.params.axis === ax ? 'bg-cyan-50 text-cyan-900 border border-cyan-700' : 'border border-slate-200'}`}>{ax}</button>
+                        className={`rounded px-2 py-1 text-xs ${o.params.axis === ax ? 'bg-cyan-50 text-cyan-900 border border-cyan-700' : 'border border-slate-800'}`}>{ax}</button>
                     ))}
                   </div>
                 )}
                 {o.tool === 'decimate' && (
                   <div className="mt-1.5 flex items-center gap-1.5">
-                    <Label className="text-[10px] text-slate-500">racie</Label>
+                    <Label className="text-[10px] text-slate-400">racie</Label>
                     <Input className="h-7 w-16 text-xs" type="number" step="0.05" min="0.05" max="0.9" value={o.params.ratio}
                       onChange={(e) => setOps((all) => all.map((op, j) => j === i ? { ...op, params: { ...op.params, ratio: Number(e.target.value) } } : op))} />
                   </div>
@@ -198,14 +198,14 @@ export default function SolidCraftStudio({ project, artifacts, token, onRefresh 
             <Check className="h-4 w-4 mr-1.5" /> Aplică pe scanare
           </Button>
           {report.length > 0 && (
-            <div className="mt-3 rounded-md bg-slate-50 border p-3 text-xs font-mono text-slate-600 space-y-1">
+            <div className="mt-3 rounded-md bg-slate-50 border p-3 text-xs font-mono text-slate-400 space-y-1">
               {report.map((r, i) => <div key={i}>{i + 1}. {r.tool}: {r.ok ? (r.note || (r.volume !== undefined ? `vol ${r.volume} · ${r.watertight ? 'impermeabil' : 'deschis'}` : 'ok')) : (r.note || 'eșuat')}</div>)}
             </div>
           )}
         </div>
 
         {/* setări sincronizate */}
-        <div className="rounded-lg border bg-white p-4">
+        <div className="rounded-lg border bg-slate-900/80 p-4">
           <div className="flex items-center gap-2 text-sm font-medium">
             <Settings2 className="h-4 w-4 text-cyan-700" /> Setări sincronizate
             {canAdmin && <BadgeSinc />}
@@ -213,16 +213,16 @@ export default function SolidCraftStudio({ project, artifacts, token, onRefresh 
           {settings ? (
             <div className="mt-2 space-y-2 text-xs">
               <div className="flex items-center gap-1.5">
-                <Label className="w-28 text-slate-500">motor</Label>
+                <Label className="w-28 text-slate-400">motor</Label>
                 <Input className="h-8 text-xs" value={settings.engine_url || ''}
                   onChange={(e) => setSettings({ ...settings, engine_url: e.target.value })} disabled={!canAdmin} />
               </div>
               <div className="flex items-center gap-1.5 items-center flex-wrap">
-                <Label className="w-28 text-slate-500">export</Label>
+                <Label className="w-28 text-slate-400">export</Label>
                 {exportTargets.map((t) => <span key={t} className="rounded bg-slate-100 px-1.5 py-0.5">{t}</span>)}
               </div>
               <div className="flex items-center gap-1.5">
-                <Label className="w-28 text-slate-500">model folosit</Label>
+                <Label className="w-28 text-slate-400">model folosit</Label>
                 <span className="font-medium text-cyan-900">{project.llm_model || 'demo local'}</span>
                 <span className="text-slate-400"> (mod {project.llm_mode})</span>
               </div>
@@ -232,12 +232,12 @@ export default function SolidCraftStudio({ project, artifacts, token, onRefresh 
                 </Button>
               )}
             </div>
-          ) : <p className="mt-2 text-xs text-slate-500">Setările SolidCraft sunt vizibile doar pentru administrator.</p>}
+          ) : <p className="mt-2 text-xs text-slate-400">Setările SolidCraft sunt vizibile doar pentru administrator.</p>}
         </div>
       </div>
 
       {/* export */}
-      <div className="rounded-lg border bg-white p-4 self-start">
+      <div className="rounded-lg border bg-slate-900/80 p-4 self-start">
         <div className="mb-3 flex items-center gap-2 text-sm font-medium">
           <Download className="h-4 w-4 text-cyan-700" /> Export de la scanarea selectată
         </div>
@@ -252,12 +252,12 @@ export default function SolidCraftStudio({ project, artifacts, token, onRefresh 
           ))}
         </div>
         {target && (
-          <p className="mt-3 text-xs text-slate-500">
+          <p className="mt-3 text-xs text-slate-400">
             Sursa: <span className="font-medium">{target.name}</span> · STEP-ul e model facet B-REP
             AP214 real (ISO-10303-21), deschizabil în Fusion 360 / Blender / FreeCAD.
           </p>
         )}
-        {!target && <p className="mt-3 text-xs text-slate-500">Selectează scanarea pentru export.</p>}
+        {!target && <p className="mt-3 text-xs text-slate-400">Selectează scanarea pentru export.</p>}
       </div>
     </div>
   )

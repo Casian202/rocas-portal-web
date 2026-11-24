@@ -38,20 +38,20 @@ export default function JobProgress({ job, onRefresh, compact = false }) {
   const st = state?.status || job.status
   const done = ['succeeded', 'cancelled', 'failed'].includes(st)
   return (
-    <div className={compact ? '' : 'rounded-lg border bg-white p-4'}>
+    <div className={compact ? '' : 'rounded-lg border bg-slate-900/80 p-4'}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             {done ? <CheckCircle2 className="h-4 w-4 text-emerald-600" /> :
               <Loader2 className="h-4 w-4 animate-spin text-cyan-700" />}
-            <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <span className="text-xs font-medium uppercase tracking-wide text-slate-400">
               {STATUS_LABEL[st] || st}
             </span>
-            <span className="text-[11px] rounded bg-slate-100 px-1.5 py-0.5 text-slate-500">
+            <span className="text-[11px] rounded bg-slate-100 px-1.5 py-0.5 text-slate-400">
               coada {job.queue}
             </span>
           </div>
-          <div className="mt-1.5 text-sm text-slate-800 truncate">{state?.stage || job.stage}</div>
+          <div className="mt-1.5 text-sm text-slate-200 truncate">{state?.stage || job.stage}</div>
         </div>
         {!done && !st?.includes('cancelled') && (
           <Button size="sm" variant="outline" onClick={cancel} disabled={state?.cancel_requested}>

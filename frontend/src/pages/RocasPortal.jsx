@@ -15,7 +15,7 @@ import { rocas, rocasToken } from '@/api/rocas'
 
 const fmtGB = (b) => `${(b / (1024 * 1024 * 1024)).toFixed(2)} GB`
 const LLM_CHIP = {
-  off: 'bg-slate-100 text-slate-600', local: 'bg-emerald-50 text-emerald-700',
+  off: 'bg-slate-100 text-slate-400', local: 'bg-emerald-50 text-emerald-700',
   cloud: 'bg-cyan-50 text-cyan-800',
 }
 const fmtDate = (d) => new Date(d).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -63,7 +63,7 @@ export default function RocasPortal() {
           <h1 className="text-2xl font-semibold tracking-tight">
             {isAdmin ? 'Administrare' : isDevices ? 'Dispozitive' : 'Proiectele mele'}
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-400">
             {isDevices
               ? 'Registry-ul dispozitivelor care rulează aplicația RoCasScan (heartbeat, lease demo 2 h).'
               : 'Panoul echipei — proiecte, capturi, joburi și artefacte, la un loc.'}
@@ -78,12 +78,12 @@ export default function RocasPortal() {
 
       {/* Quota (R5) */}
       {me && !isDevices && (
-        <div className="mt-5 rounded-lg border bg-white p-4">
+        <div className="mt-5 rounded-lg border bg-slate-900/80 p-4">
           <div className="flex items-center justify-between text-sm">
             <span className="font-medium">
               Spațiu folosit de {me.user.full_name}
             </span>
-            <span className="text-slate-500">
+            <span className="text-slate-400">
               {fmtGB(me.quota.used_bytes)} / {fmtGB(me.quota.limit_bytes)} ({pct}%)
             </span>
           </div>
@@ -103,17 +103,17 @@ export default function RocasPortal() {
           {/* Grila de proiecte */}
           <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {projects === null && (
-              <div className="col-span-full flex items-center gap-2 py-10 text-sm text-slate-500">
+              <div className="col-span-full flex items-center gap-2 py-10 text-sm text-slate-400">
                 <Loader2 className="h-4 w-4 animate-spin" /> Se încarcă…
               </div>
             )}
             {projects?.length === 0 && (
-              <div className="col-span-full rounded-lg border border-dashed p-10 text-center text-sm text-slate-500">
+              <div className="col-span-full rounded-lg border border-dashed p-10 text-center text-sm text-slate-400">
                 Niciun proiect încă. Apasă „Proiect nou” și pornește primul.
               </div>
             )}
             {projects?.map((p) => (
-              <div key={p.id} className="group relative rounded-lg border bg-white p-5 transition-shadow hover:shadow-[0_1px_3px_rgba(10,26,60,0.12)]">
+              <div key={p.id} className="group relative rounded-lg border bg-slate-900/80 p-5 transition-shadow hover:shadow-[0_1px_3px_rgba(10,26,60,0.12)]">
                 <div className="flex items-start justify-between gap-2">
                   <Link to={`/rocas/proiect/${p.id}`} className="font-medium hover:text-cyan-800">
                     {p.name}
@@ -123,7 +123,7 @@ export default function RocasPortal() {
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
-                <p className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm text-slate-500">
+                <p className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm text-slate-400">
                   {p.description || 'Fără descriere.'}
                 </p>
                 <div className="mt-3 flex items-center gap-2 text-xs">
@@ -132,7 +132,7 @@ export default function RocasPortal() {
                   </span>
                   <span className="text-slate-400">{p.uploads_count} capturi · {p.jobs_count} joburi</span>
                 </div>
-                <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-400">
+                <div className="mt-3 flex items-center justify-between border-t border-slate-800 pt-3 text-xs text-slate-400">
                   {fmtDate(p.created_date)}
                   <Link to={`/rocas/proiect/${p.id}`}
                     className="inline-flex items-center gap-1 text-cyan-800 opacity-0 transition-opacity group-hover:opacity-100">
@@ -172,7 +172,7 @@ export default function RocasPortal() {
                 {['off', 'local', 'cloud'].map((m) => (
                   <button key={m} type="button" onClick={() => setForm({ ...form, llm_mode: m })}
                     className={`rounded-md border px-3 py-1.5 text-xs ${
-                      form.llm_mode === m ? 'border-cyan-700 bg-cyan-50 text-cyan-900' : 'border-slate-200 text-slate-600'}`}>
+                      form.llm_mode === m ? 'border-cyan-700 bg-cyan-50 text-cyan-900' : 'border-slate-800 text-slate-400'}`}>
                     {m}
                   </button>
                 ))}

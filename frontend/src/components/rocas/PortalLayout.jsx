@@ -30,7 +30,7 @@ export default function PortalLayout({ children, active = '/rocas' }) {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('rc_collapsed') !== '0')
   const logout = () => { rocasLogout(); nav('/LoginPage') }
   return (
-    <div className="min-h-screen bg-[#F6F8FC] text-slate-900">
+    <div className="min-h-screen bg-[#0A1220] text-slate-200">
       {/* Bară laterală (desktop) */}
       <aside className={
         'hidden md:flex fixed inset-y-0 left-0 ' + (collapsed ? 'w-14' : 'w-60') +

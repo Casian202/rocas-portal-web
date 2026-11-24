@@ -165,13 +165,10 @@ export default function LandingPage() {
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {CAPS_IMG.map((c, i) => (
               <Reveal key={c.t} delay={i * 60}>
-                <div className="h-full rounded-lg border border-slate-200 bg-white overflow-hidden hover:shadow-md transition-shadow">
-                  <img src={c.img} alt={c.t} className="w-full h-36 object-cover" />
-                  <div className="p-5">
-                    <c.icon className="h-5 w-5 text-cyan-700 mb-2" />
-                    <div className="font-medium">{c.t}</div>
-                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{c.d}</p>
-                  </div>
+                <div className="h-full rounded-lg border border-slate-200 bg-white p-5 hover:shadow-md transition-shadow">
+                  <c.icon className="h-6 w-6 text-cyan-700 mb-3" />
+                  <div className="font-medium">{c.t}</div>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{c.d}</p>
                 </div>
               </Reveal>
             ))}

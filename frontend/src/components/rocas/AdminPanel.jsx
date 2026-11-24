@@ -21,9 +21,9 @@ export default function AdminPanel() {
     await rocas.adminPut('solidcraft', solidcraft)
     toast('Setări SolidCraft salvate')
   }
-  if (!solidcraft) return <p className="text-sm text-slate-500">Se încarcă setările…</p>
+  if (!solidcraft) return <p className="text-sm text-slate-400">Se încarcă setările…</p>
   return (
-    <div className="max-w-2xl space-y-4 rounded-lg border bg-white p-5">
+    <div className="max-w-2xl space-y-4 rounded-lg border bg-slate-900/80 p-5">
       <div className="flex items-center gap-2 text-sm font-medium"><Settings2 className="h-4 w-4 text-cyan-700" /> Setări SolidCraft</div>
       <div className="space-y-1.5">
         <Label htmlFor="engine">Motor SolidCraft (URL)</Label>
@@ -32,7 +32,7 @@ export default function AdminPanel() {
       <div className="space-y-1.5">
         <Label>Model implică SolidCraft (gol = modelul proiectului)</Label>
         <ModelPicker compact value={solidcraft.model_default || ''} onChange={(m) => setSolidcraft({ ...solidcraft, model_default: m })} />
-        <p className="text-xs text-slate-500">Copilotul din SolidCraft folosește modelul stabilit per proiect la creare; acest câmp e doar rezervă globală.</p>
+        <p className="text-xs text-slate-400">Copilotul din SolidCraft folosește modelul stabilit per proiect la creare; acest câmp e doar rezervă globală.</p>
       </div>
       <Button onClick={save} disabled={!canSave} className="bg-[#0A1A3C] hover:bg-[#12306B]">
         <Save className="h-4 w-4 mr-1.5" /> Salvează setările SolidCraft

@@ -18,7 +18,7 @@ const TABS = ['Capturi (draft)', 'Scanare', 'SolidCraft', 'Joburi', 'Artefacte',
 const fmtMB = (b) => (b / (1024 * 1024)).toFixed(2)
 const fmtDate = (d) => new Date(d).toLocaleString('ro-RO', { dateStyle: 'medium', timeStyle: 'short' })
 const LLM_CHIP = {
-  off: 'bg-slate-100 text-slate-600', local: 'bg-emerald-50 text-emerald-700', cloud: 'bg-cyan-50 text-cyan-800',
+  off: 'bg-slate-100 text-slate-400', local: 'bg-emerald-50 text-emerald-700', cloud: 'bg-cyan-50 text-cyan-800',
 }
 
 /* Pagina de proiect: upload capture (R3), joburi live (R4), artefacte + viewer (R6, R9), copilot (R7). */
@@ -66,13 +66,13 @@ export default function RocasProject() {
 
   if (!project) return (
     <PortalLayout>
-      <div className="py-20 text-sm text-slate-500">Se încarcă proiectul…</div>
+      <div className="py-20 text-sm text-slate-400">Se încarcă proiectul…</div>
     </PortalLayout>
   )
 
   return (
     <PortalLayout>
-      <Link to="/rocas" className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800">
+      <Link to="/rocas" className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-slate-200">
         <ArrowLeft className="h-4 w-4" /> Toate proiectele
       </Link>
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
@@ -83,16 +83,16 @@ export default function RocasProject() {
               copilot {project.llm_mode}
             </span>
           </div>
-          <p className="mt-1 text-sm text-slate-500">{project.description || 'Fără descriere.'}</p>
+          <p className="mt-1 text-sm text-slate-400">{project.description || 'Fără descriere.'}</p>
         </div>
       </div>
 
       {/* Tab-uri */}
-      <div className="mt-6 flex gap-1 overflow-x-auto border-b border-slate-200">
+      <div className="mt-6 flex gap-1 overflow-x-auto border-b border-slate-800">
         {TABS.map((t) => (
           <button key={t} onClick={() => setTab(t)}
             className={`whitespace-nowrap border-b-2 px-4 py-2 text-sm transition-colors ${
-              tab === t ? 'border-cyan-600 font-medium text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
+              tab === t ? 'border-cyan-600 font-medium text-slate-200' : 'border-transparent text-slate-400 hover:text-slate-200'}`}>
             {t}
           </button>
         ))}
@@ -102,7 +102,7 @@ export default function RocasProject() {
         {tab === 'Capturi (draft)' && (
           <div className="space-y-5">
             <Uploader projectId={id} onDone={loadAll} />
-            <div className="rounded-lg border bg-white">
+            <div className="rounded-lg border bg-slate-900/80">
               <div className="border-b px-4 py-2.5 text-sm font-medium">Capturi încărcate</div>
               <table className="w-full text-sm">
                 <thead>
@@ -121,8 +121,8 @@ export default function RocasProject() {
                   {uploads.map((u) => (
                     <tr key={u.id} className="border-t">
                       <td className="px-4 py-2.5">{u.filename}</td>
-                      <td className="px-4 py-2.5 text-slate-500">{fmtMB(u.size_bytes)} MB</td>
-                      <td className="px-4 py-2.5 text-slate-500">{fmtDate(u.created_date)}</td>
+                      <td className="px-4 py-2.5 text-slate-400">{fmtMB(u.size_bytes)} MB</td>
+                      <td className="px-4 py-2.5 text-slate-400">{fmtDate(u.created_date)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -141,7 +141,7 @@ export default function RocasProject() {
 
         {tab === 'Joburi' && (
           <div className="space-y-3">
-            {jobs.length === 0 && <div className="text-sm text-slate-500">Niciun job încă.</div>}
+            {jobs.length === 0 && <div className="text-sm text-slate-400">Niciun job încă.</div>}
             {jobs.map((j) => <JobProgress key={j.id} job={j} onRefresh={loadAll} />)}
             <p className="pt-2 text-xs text-slate-400">
               Pipeline demo <span className="font-mono">scan_demo</span> — etapele SAM2 → COLMAP → OpenMVS →
@@ -154,14 +154,14 @@ export default function RocasProject() {
           <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
             <div className="space-y-2">
               {artifacts.length === 0 && (
-                <div className="text-sm text-slate-500">Nicio artefact încă. Finalizează un upload + job.</div>
+                <div className="text-sm text-slate-400">Nicio artefact încă. Finalizează un upload + job.</div>
               )}
               {artifacts.map((a) => (
-                <div key={a.id} className={`flex items-center justify-between gap-3 rounded-lg border bg-white p-3.5 ${
+                <div key={a.id} className={`flex items-center justify-between gap-3 rounded-lg border bg-slate-900/80 p-3.5 ${
                   selected?.id === a.id ? 'ring-1 ring-cyan-600' : ''}`}>
                   <button className="min-w-0 text-left" onClick={() => setSelected(a)}>
                     <div className="truncate text-sm font-medium">{a.name}</div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-slate-400">
                       {a.kind} · {fmtMB(a.size_bytes)} MB · {fmtDate(a.created_date)}
                     </div>
                   </button>
@@ -195,11 +195,11 @@ export default function RocasProject() {
         )}
 
         {tab === 'Setări' && (
-          <div className="max-w-lg space-y-4 rounded-lg border bg-white p-5">
+          <div className="max-w-lg space-y-4 rounded-lg border bg-slate-900/80 p-5">
             <div>
               <div className="text-sm font-medium">Nume proiect</div>
               <div className="mt-1.5 flex gap-2">
-                <input className="flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm"
+                <input className="flex-1 rounded-md border border-slate-700 px-3 py-2 text-sm"
                   value={project.name} onChange={(e) => setProject({ ...project, name: e.target.value })} />
                 <Button variant="outline" onClick={async () => {
                   await rocas.patchProject(id, { name: project.name }); toast('Salvat')
@@ -213,7 +213,7 @@ export default function RocasProject() {
                 setProject(upd)
                 toast(`Model setat: ${m || '—'}`)
               }} /></div>
-              <p className="mt-2 text-xs text-slate-500">
+              <p className="mt-2 text-xs text-slate-400">
                 Listă live din Ollama local (inclusiv modele :cloud) + modele cloud configurate la admin.
                 Copilotul și SolidCraft folosesc acest model.
               </p>
@@ -229,7 +229,7 @@ export default function RocasProject() {
                   }}
                   className={`rounded-md border px-3 py-1.5 text-xs ${project.is_public
                     ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
-                    : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
+                    : 'border-slate-800 text-slate-400 hover:bg-slate-50'}`}>
                   {project.is_public ? 'Publicat — retrage' : 'Publică'}
                 </button>
                 <Link to="/vitrina" className="text-xs text-cyan-800 underline">Vezi vitrina</Link>
@@ -241,19 +241,19 @@ export default function RocasProject() {
                 {['off', 'local', 'cloud'].map((m) => (
                   <button key={m} onClick={() => setLLM(m)}
                     className={`rounded-md border px-3 py-1.5 text-xs ${project.llm_mode === m
-                      ? 'border-cyan-700 bg-cyan-50 text-cyan-900' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
+                      ? 'border-cyan-700 bg-cyan-50 text-cyan-900' : 'border-slate-800 text-slate-400 hover:bg-slate-50'}`}>
                     {m}
                   </button>
                 ))}
               </div>
-              <p className="mt-2 text-xs text-slate-500">
+              <p className="mt-2 text-xs text-slate-400">
                 „local” = strict pe stația ta (OpenAI-compat configurat local), „cloud” = permite provider cloud.
                 Copilotul portalului rulează rețete parametrice validate ca JSON.
               </p>
             </div>
             <div className="border-t pt-4">
               <div className="text-sm font-medium">Stiva LLM (nota v0.4)</div>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+              <p className="mt-1 text-xs leading-relaxed text-slate-400">
                 Ollama local · Ollama Cloud · orice endpoint OpenAI-compat (ex. Unsloth).
                 Toggle-ul de mai sus decide nivelul permis pentru acest proiect; copilotul
                 emite scripturi JSON SolidCraft validate ca schema, cu allowlist + istoric salvat.

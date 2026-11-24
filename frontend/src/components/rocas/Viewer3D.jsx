@@ -138,21 +138,21 @@ export default function Viewer3D({ artifact, token }) {
   }, [artifact?.id, token]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="relative overflow-hidden rounded-lg border bg-[#F6F8FC]" style={{ height: 380 }}>
+    <div className="relative overflow-hidden rounded-lg border bg-[#0A1220]" style={{ height: 380 }}>
       {/* mount persistent — scena WebGL se inițializează o singură dată */}
       <div ref={mountRef} className="absolute inset-0" />
       {!artifact && (
-        <div className="absolute inset-0 flex items-center justify-center text-sm text-slate-500">
+        <div className="absolute inset-0 flex items-center justify-center text-sm text-slate-400">
           Selectează un artefact pentru vizualizare 3D (STL, OBJ, GLB, PLY).
         </div>
       )}
       {artifact && loading && (
-        <div className="absolute inset-0 flex items-center justify-center gap-2 bg-white/60 text-sm text-slate-600">
+        <div className="absolute inset-0 flex items-center justify-center gap-2 bg-slate-900/80/60 text-sm text-slate-400">
           <Loader2 className="h-4 w-4 animate-spin" /> Încărcare {artifact.name}…
         </div>
       )}
       {artifact && (
-        <div className="absolute right-2 top-2 rounded bg-white/85 px-2 py-0.5 text-[11px] text-slate-500">
+        <div className="absolute right-2 top-2 rounded bg-slate-900/80/85 px-2 py-0.5 text-[11px] text-slate-400">
           {artifact.name} · {fmtMB(artifact.size_bytes)} MB · {artifact.format.toUpperCase()}
         </div>
       )}
