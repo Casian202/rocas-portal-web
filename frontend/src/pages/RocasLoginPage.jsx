@@ -1,16 +1,26 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { BrandMark } from '@/components/rocas/PortalLayout'
-import { rocas, rocasLogin } from '@/api/rocas'
+import { rocas, rocasLogin, rocasLogout, rocasToken } from '@/api/rocas'
 
 /* R1: autentificare locală a echipei private — înregistrare sau conectare. */
 export default function RocasLoginPage() {
   const nav = useNavigate()
   const [tab, setTab] = useState('login') // login | register
+  // Persistență sesiune: token existent și valid → intrăm direct (fără re-login).
+  useEffect(() => {
+    let alive = true
+    if (rocasToken()) {
+      rocas.me().then(() => { if (alive) nav('/rocas', { replace: true }) })
+        .catch(() => { if (alive) rocasLogout() })
+    }
+    return () => { alive = false }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
   const [form, setForm] = useState({ email: '', full_name: '', password: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)

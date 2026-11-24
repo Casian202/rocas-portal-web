@@ -11,7 +11,7 @@ import Viewer3D from '@/components/rocas/Viewer3D'
 import { rocas, rocasToken } from '@/api/rocas'
 import { toast } from 'sonner'
 
-const TABS = ['Capturi', 'Joburi', 'Artefacte', 'Copilot', 'Setări']
+const TABS = ['Capturi (draft)', 'Joburi', 'Artefacte', 'Copilot', 'Setări']
 const fmtMB = (b) => (b / (1024 * 1024)).toFixed(2)
 const fmtDate = (d) => new Date(d).toLocaleString('ro-RO', { dateStyle: 'medium', timeStyle: 'short' })
 const LLM_CHIP = {
@@ -22,7 +22,7 @@ const LLM_CHIP = {
 export default function RocasProject() {
   const { id } = useParams()
   const nav = useNavigate()
-  const [tab, setTab] = useState('Capturi')
+  const [tab, setTab] = useState(TABS[0])  // sincron cu lista de tab-uri (fix după rename)
   const [project, setProject] = useState(null)
   const [uploads, setUploads] = useState([])
   const [jobs, setJobs] = useState([])
@@ -96,7 +96,7 @@ export default function RocasProject() {
       </div>
 
       <div className="mt-5">
-        {tab === 'Capturi' && (
+        {tab === 'Capturi (draft)' && (
           <div className="space-y-5">
             <Uploader projectId={id} onDone={loadAll} />
             <div className="rounded-lg border bg-white">
@@ -209,6 +209,14 @@ export default function RocasProject() {
               <p className="mt-2 text-xs text-slate-500">
                 „local” = strict pe stația ta (OpenAI-compat configurat local), „cloud” = permite provider cloud.
                 Copilotul portalului rulează rețete parametrice validate ca JSON.
+              </p>
+            </div>
+            <div className="border-t pt-4">
+              <div className="text-sm font-medium">Stiva LLM (nota v0.4)</div>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                Ollama local · Ollama Cloud · orice endpoint OpenAI-compat (ex. Unsloth).
+                Toggle-ul de mai sus decide nivelul permis pentru acest proiect; copilotul
+                emite scripturi JSON SolidCraft validate ca schema, cu allowlist + istoric salvat.
               </p>
             </div>
             <div className="border-t pt-4">

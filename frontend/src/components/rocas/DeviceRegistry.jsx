@@ -42,7 +42,7 @@ export default function DeviceRegistry() {
                 <Icon className="h-4 w-4 text-slate-500 shrink-0" />
                 <div className="min-w-0">
                   <div className="text-sm font-medium truncate">{d.name}</div>
-                  <div className="text-xs text-slate-500">{d.platform}
+                  <div className="text-xs text-slate-500">{d.platform === 'desktop' ? 'desktop · RoCasScan Desktop' : d.platform}
                     {d.last_seen ? ` · ${new Date(d.last_seen).toLocaleString('ro-RO')}` : ''}
                   </div>
                 </div>

@@ -90,7 +90,7 @@ export default function CopilotPanel({ project, onProjectChange }) {
                   <div className="flex items-center gap-1.5 font-medium text-slate-800">
                     <Sparkles className="h-3.5 w-3.5 text-cyan-700" /> {m.meta.recipe.name}
                     <span className="rounded bg-slate-200 px-1 text-[10px] uppercase text-slate-600">
-                      sursă: {m.meta.source}
+                      script solidcraft · sursă: {m.meta.source}
                     </span>
                   </div>
                   <div className="mt-1.5 space-y-1">
@@ -108,7 +108,7 @@ export default function CopilotPanel({ project, onProjectChange }) {
         </div>
         <form onSubmit={send} className="flex gap-2 border-t p-3">
           <Input value={prompt} onChange={(e) => setPrompt(e.target.value)}
-            placeholder="Ce vrei să facă copilotul? (rețetă parametrică)"
+            placeholder="Ce vrei să construiască copilotul? (script parametric SolidCraft)"
             disabled={project.llm_mode === 'off' || busy} />
           <Button type="submit" disabled={project.llm_mode === 'off' || busy} className="bg-[#0A1A3C] hover:bg-[#12306B]">
             <Send className="h-4 w-4" />
