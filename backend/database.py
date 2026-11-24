@@ -58,6 +58,7 @@ async def init_db() -> None:
             ('projects', 'published_date', 'DATETIME'),
             ('artifacts', 'batch_id', 'VARCHAR'),
             ('jobs', 'batch_id', 'VARCHAR'),
+            ('projects', 'scene', 'JSON'),
         ]
         for table, col, typ in alters:
             try:

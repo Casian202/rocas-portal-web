@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Wrench, Sparkles, Download, Check } from 'lucide-react'
+import { Wrench, Sparkles, Download, Check, Save } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { rocas } from '@/api/rocas'
@@ -25,7 +25,12 @@ export default function SolidCraftStudio({ project, artifacts, token, onRefresh 
   useEffect(() => {
     // setările SolidCraft din admin (default engine etc.)
     rocas.adminGet('solidcraft').then((r) => setEngine(r.value)).catch(() => {})
-  }, [])
+    // scena salvată per proiect (editor web: load pe mount)
+    rocas.sceneGet(project.id).then((r) => {
+      const scene = r.scene || {}
+      if (scene.script) setScript(JSON.stringify(scene.script, null, 2))
+    }).catch(() => {})
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const genScript = async (e) => {
     e.preventDefault()
@@ -102,9 +107,19 @@ export default function SolidCraftStudio({ project, artifacts, token, onRefresh 
         <div className="rounded-lg border bg-white p-4">
           <div className="mb-2 flex items-center justify-between">
             <span className="text-sm font-medium">Script SolidCraft (JSON)</span>
-            <Button size="sm" variant="outline" onClick={apply} disabled={!script}>
-              <Check className="h-3.5 w-3.5 mr-1" /> Aplică
-            </Button>
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" onClick={apply} disabled={!script}>
+                <Check className="h-3.5 w-3.5 mr-1" /> Aplică
+              </Button>
+              <Button size="sm" onClick={async () => {
+                const v = validateScript(script)
+                if (!v.ok) { toast.error(v.err); return }
+                await rocas.scenePut(project.id, { script: v.o, artifact_id: targetArtifact?.id || null })
+                toast('Scenă salvată per proiect (reload → revine)')
+              }} disabled={!script}>
+                <Save className="h-3.5 w-3.5 mr-1" /> Salvează scena
+              </Button>
+            </div>
           </div>
           <Textarea rows={10} value={script} onChange={(e) => setScript(e.target.value)}
             placeholder='{"name":"Script SolidCraft","steps":[{"tool":"import_mesh","params":{"format":"stl"}}],"notes":"…"}'

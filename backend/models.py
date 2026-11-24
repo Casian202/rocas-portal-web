@@ -47,6 +47,7 @@ class Project(Base):
     llm_model: Mapped[Optional[str]] = mapped_column(String, nullable=True)  # model ales (Ollama local sau cloud)
     is_public: Mapped[bool] = mapped_column(Boolean, default=False)  # vitrină publică
     published_date: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    scene: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)  # scena SolidCraft (web demo)
     created_date: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_date: Mapped[datetime] = mapped_column(
         DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

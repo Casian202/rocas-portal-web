@@ -90,6 +90,28 @@ async def patch_project(project_id: str, body: ProjectPatch,
     return project
 
 
+@router.get("/{project_id}/scene")
+async def get_scene(project_id: str, user: User = Depends(get_current_user),
+                    db: AsyncSession = Depends(get_db)):
+    """Scena SolidCraft salvată (JSON): script, timeline, artefact referențiat."""
+    await _own_project(db, project_id, user)
+    project = (await db.execute(select(Project).where(Project.id == project_id,
+                                                      Project.owner_id == user.id))).scalar_one()
+    return {"project_id": project.id, "scene": project.scene or {}}
+
+
+@router.put("/{project_id}/scene", status_code=200)
+async def put_scene(project_id: str, scene: dict, user: User = Depends(get_current_user),
+                    db: AsyncSession = Depends(get_db)):
+    await _own_project(db, project_id, user)
+    project = (await db.execute(select(Project).where(Project.id == project_id,
+                                                      Project.owner_id == user.id))).scalar_one()
+    project.scene = scene
+    db.add(project)
+    await db.commit()
+    return {"project_id": project.id, "saved": True, "updated_date": datetime.utcnow().isoformat()}
+
+
 @router.delete("/{project_id}", status_code=204)
 async def delete_project(project_id: str, user: User = Depends(get_current_user),
                          db: AsyncSession = Depends(get_db)):

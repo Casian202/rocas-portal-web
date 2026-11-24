@@ -187,3 +187,13 @@ def test_public_vitrina_gating(client):
     client.patch(f"/api/rocas/projects/{pid}", json={"is_public": True}, headers=heads)
     after = [i["name"] for i in client.get("/api/rocas/public/vitrina").json()]
     assert "P public" in after and "P public" not in before
+
+
+def test_scene_save_load(client):
+    heads = _auth(client, "scena@rocasdemo.dev")
+    pid = _project(client, heads, "P scena")
+    scene = {"script": {"name": "Script SolidCraft", "steps": [{"tool": "import_mesh"}]}}
+    r = client.put(f"/api/rocas/projects/{pid}/scene", json=scene, headers=heads)
+    assert r.status_code == 200 and r.json()["saved"] is True
+    r = client.get(f"/api/rocas/projects/{pid}/scene", headers=heads)
+    assert r.status_code == 200 and r.json()["scene"]["script"]["name"] == "Script SolidCraft"

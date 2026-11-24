@@ -9,6 +9,7 @@ Rulare: docker exec -d aris-agents python3 /data/dev/site-rocas-portal/ops/watch
 import subprocess, time, urllib.request, os
 
 APP_DIR = "/data/dev/site-rocas-portal/backend"
+PG_URL = os.environ.get("ROCA_DATABASE_URL", "postgresql+asyncpg://rocas:rocasdemo123@172.20.0.1:54331/rocas")
 PY_EXE = f"{APP_DIR}/.venv/bin/python"
 LOG_PATH = "/data/dev/rocas-stack.log"
 
@@ -42,9 +43,11 @@ def uvicorn_pids():
     return pids
 
 def start_api():
+    env = dict(os.environ)
+    env["ROCA_DATABASE_URL"] = PG_URL
     subprocess.Popen(
         [PY_EXE, "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8110"],
-        cwd=APP_DIR, stdout=open("/data/dev/rocas-api-aa.log", "ab"),
+        cwd=APP_DIR, env=env, stdout=open("/data/dev/rocas-api-aa.log", "ab"),
         stderr=subprocess.STDOUT, start_new_session=True,
     )
     say("uvicorn pornit")

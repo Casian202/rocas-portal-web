@@ -81,6 +81,10 @@ export const rocas = {
   // Scanare web (poze automate / video)
   captureBatch: (projectId, p) => req('POST', `/capture/${projectId}/batch`, { body: p }),
 
+  // Scena SolidCraft
+  sceneGet: (id) => req('GET', `/projects/${id}/scene`),
+  scenePut: (id, scene) => req('PUT', `/projects/${id}/scene`, { body: scene }),
+
   // Admin
   adminGet: (key) => req('GET', `/admin/settings/${key}`),
   adminPut: (key, value) => req('PUT', `/admin/settings/${key}`, { body: value }),
